@@ -71,4 +71,4 @@ Después de revisar la configuración, conseguimos solucionar ambas incidencias 
 Como secretario, me encargué de recopilar la información de los avances, los problemas encontrados y las soluciones aplicadas para mantener actualizada la documentación del proyecto.
 
 ### Resultado
-Conseguimos instalar y configurar las tres máquinas virtuales, solucionar los problemas relacionados con los discos y dejar preparada la
+Conseguimos instalar, configurar las tres máquinas virtuales y solucionar los problemas relacionados con los discos.
