@@ -5,16 +5,20 @@
 ## Semana del 12 al 16
 
 **Objetivo:**
+<br>
 Asignar IPs a nuestros equipos, asignar VLANS, instalar Proxmox en el servidor y configurar VLANS en el switch.
 
 **Trabajo realizado:**
 <br>
 Esta semana he trabajado en:
+<br>
 1- Elegir las IPs que vamos a usar en nuestra sede y seperar las VLANS en un esquema.
+<br>
 2- He ayudado a crear las VLANS (110, 120, 130 y 199) en el switch. También he asignado el puerto de cada VLAN, y revisado interfaces, puertos y VLANS y guarado todo.
 
 **Resultado:**
-Se ha conseguido dejar ya las VLASN creadas y configuradas. 
+Se ha conseguido dejar ya las VLASN creadas y configuradas.
+<br>
 Y se ha instalado Proxmox.
 
 
