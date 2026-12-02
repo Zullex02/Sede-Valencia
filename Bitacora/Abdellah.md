@@ -40,11 +40,23 @@ Fui realizando los diferentes pasos hasta poder dejar creada la maquina virtual.
 Maquina virtual creada en Proxmox
 
 
-
-
-
-
-
 ## Semana del 2 al 6
 
-_Pendiente de completar._
+**Objetivo:**
+<br>
+Instalar y configurar las máquinas virtuales necesarias para completar la infraestructura de la sede.
+
+**Trabajo realizado:**
+He participado en la creación de las maquinas virtuales, Ubuntu Server y Linux Mint.
+<br>
+He ayudado en el proceso de instalación de las maquinas, en el tema de configuración y el particionamiento de los discos del Servidor Ubuntu.
+Y también participe en la creación y instalación de un Linux Mint.
+
+**Resultado:**
+Quedaron creadas, instaladas y configuradas las maquinas que necesita el grupo.
+
+
+
+
+
+
