@@ -21,7 +21,7 @@ En esta semana segui escribiendo el diario del grupo y ayudando a preparar la ma
 
 ---
 
-##  Semana del 2 al 6
+##  Semana del 2 al 13
 
 Esta semana me centre en seguir como iban quedando las maquinas y en tener al dia la bitacora semanal:
 
