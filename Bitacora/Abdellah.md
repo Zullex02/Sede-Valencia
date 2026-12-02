@@ -55,14 +55,7 @@ Y también participe en la creación y instalación de un Linux Mint.
 **Resultado:**
 Quedaron creadas, instaladas y configuradas las maquinas que necesita el grupo.
 
-## Semana del 7 al 11
 
-**Objetivo:**
-<br>
-Despliegue de servicios con Windows Server 2025, servicio DHCP y protección con DHCP Snooping.
-
-**Trabajo realizado:**
-<br>
 
 
 
