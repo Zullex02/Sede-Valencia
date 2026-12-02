@@ -24,7 +24,26 @@ Y se ha instalado Proxmox.
 
 ## Semana del 19 al 23
 
-_Pendiente de completar._
+**Objetivo:**
+<br>
+Crear una maquina virtual en Proxmox, preparar la imagen ISO de Ubuntu y configurar los parámetros necesarios para su instalación.
+<br>
+
+**Trabajo realizado:**
+<br>
+**Preparar y instalar la maquina:** He ayudado en al creación de la maquian virtual, he metido la ISO y hemos creado una maquina apartir de ella. He configurado los parámetros básicos de la maquina.
+<br>
+Fui realizando los diferentes pasos hasta poder dejar creada la maquina virtual.
+
+**Resultado:**
+<br>
+Maquina virtual creada en Proxmox
+
+
+
+
+
+
 
 ## Semana del 2 al 6
 
