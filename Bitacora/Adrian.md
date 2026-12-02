@@ -26,4 +26,4 @@ En esta semana segui escribiendo el diario del grupo y ayudando a preparar la ma
 Esta semana me centre en seguir como iban quedando las maquinas y en tener al dia la bitacora semanal:
 
 * **Ordenar las maquinas:** Ayude a situar las tres maquinas nuevas (Ubuntu Server, Linux Mint y Windows Server 2025) dentro de la red de la sede, dejando bien puesta su IP fija en la zona de servidores.
-* **Escribir la bitacora:** Actualice el documento con el avance de las tres maquinas, anote los problemas que tuvimos al principio con los discos y los formatos en Windows Server 2025, y deje marcado que ya se habian solucionado[cite: 1, 2].
+* **Escribir la bitacora:** Actualice el documento con el avance de las tres maquinas, anote los problemas que tuvimos al principio con los discos y los formatos en Windows Server 2025, y deje marcado que ya se habian solucionado.
