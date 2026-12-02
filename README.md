@@ -25,6 +25,12 @@ de màquines virtuals (Ubuntu Server, Linux Mint i Windows Server 2025).
 | Repositori | GitHub |
 | Gestió de tasques | GitHub Projects |
 
+## 📄 Documentació del projecte
+
+| Document | Contingut |
+|---|---|
+| [Pràctiques 1-4 (PDF)](./Documentacio/Practiques_1-4_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 4 |
+
 ## 📅 Seguiment del projecte
 
 | Setmana | Contingut |
@@ -43,5 +49,6 @@ Sede-Valencia/
 ├── Bitacora/
 │   ├── Setmanal.md     ← bitàcora conjunta del grup
 │   └── <Nom>.md        ← diari individual de cada membre
+├── Documentacio/       ← memòries de les pràctiques en PDF
 └── Imgs/               ← captures i fotos de les pràctiques (vegeu Imgs/readme.md)
 ```
