@@ -7,7 +7,7 @@
 Esta semana me encargue de ordenar como ibamos a repartir las IPs de la sede y de ir apuntando todo lo que haciamos en la bitacora semanal:
 
 * **Organizar la red:** Ayude a repartir las redes por departamentos (VLAN 10, 20, 30 y 99), sus puertas de enlace y en que puertos del switch iba cada cosa para tenerlo todo claro desde el principio.
-* **Echar una mano en clase:** Revise que los datos de red del servidor Proxmox (`sede`, con su IP `10.1.10.2/24`) estuvieran bien y comprobe que las VLAN se creaban y respondian en el switch.
+* **Echar una mano en clase:** Revise que los datos de red del servidor Proxmox ( sede, con su IP 10.1.10.2/24) estuvieran bien y comprobe que las VLAN se creaban y respondian en el switch.
 * **Escribir la bitacora:** Junte las fotos del laboratorio y fui redactando paso a paso lo que hicimos (conectarnos al router, instalar Proxmox, poner las IPs y los comandos del switch) en el documento del grupo.
 
 ---
