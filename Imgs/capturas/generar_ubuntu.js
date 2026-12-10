@@ -1,6 +1,8 @@
 // Genera las capturas recreadas de la instalación de Ubuntu Server (consola de Proxmox).
 // Uso: node generar_ubuntu.js <directorio_salida>
-// Cambia los valores de CONFIG si no coinciden con vuestra instalación y vuelve a generar.
+// Datos reales de la VM 101 (fotos 32, 34 y 35 de Imgs/p5/): servidor valencia2, usuario sede,
+// tarjeta VirtIO con MAC BC:24:11:F9:19:D2 y ens18 sin configurar al acabar la instalación
+// (cloud-init escribió "ethernets: {}"). El disco y la versión no salen en ninguna foto.
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -9,14 +11,11 @@ const CONFIG = {
   version: '24.04 LTS',
   kernel: '6.8.0-31-generic',
   vm: 'Ubuntu-Server',
-  nombre: 'Administrador',
-  host: 'srv-ubuntu',
-  usuario: 'admin',
+  nombre: 'sede',
+  host: 'valencia2',
+  usuario: 'sede',
   iface: 'ens18',
-  subred: '10.1.10.0/24',
-  ip: '10.1.10.3',
-  gw: '10.1.10.1',
-  dns: '8.8.8.8',
+  mac: 'bc:24:11:f9:19:d2',
   disco: '32.000G',
 };
 const C = CONFIG;
@@ -111,37 +110,21 @@ screens['p4-ubuntu-03-tipo-instalacion'] = installer('Elija el tipo de instalaci
   ind(4, '[ ] Buscar controladores de terceros'),
 ]);
 
-screens['p4-ubuntu-04-red-ipv4'] = installer('Conexiones de red', [
-  ind(6, (t => '┌' + '─'.repeat(Math.floor((66 - t.length) / 2)) + t + '─'.repeat(Math.ceil((66 - t.length) / 2)) + '┐')(` Editar la configuración IPv4 de ${C.iface} `)),
-  ind(6, '│' + ' '.repeat(66) + '│'),
-  ind(6, '│' + pad(`   Método IPv4:            [ ${pad('Manual', 14)} ▾ ]`, 66) + '│'),
-  ind(6, '│' + ' '.repeat(66) + '│'),
-  ind(6, '│' + pad(`   Subred:                 ${C.subred}`, 66) + '│'),
-  ind(6, '│' + pad(`   Dirección:              ${C.ip}`, 66) + '│'),
-  ind(6, '│' + pad(`   Puerta de enlace:       ${C.gw}`, 66) + '│'),
-  ind(6, '│' + pad(`   Servidores de nombres:  ${C.dns}`, 66) + '│'),
-  ind(6, '│' + pad('   {{dim:Direcciones IP, separadas por comas}}', 66 + 8) + '│'),
-  ind(6, '│' + pad('   Dominios de búsqueda:', 66) + '│'),
-  ind(6, '│' + ' '.repeat(66) + '│'),
-  ind(6, '│' + pad('                {{sel:[ Guardar    ]}}      [ Cancelar   ]', 66 + 8) + '│'),
-  ind(6, '│' + ' '.repeat(66) + '│'),
-  ind(6, '└' + '─'.repeat(66) + '┘'),
-], [], true);
-
-screens['p4-ubuntu-05-red'] = installer('Conexiones de red', [
+// La interfaz no obtuvo IP por DHCP y la instalación continuó sin red.
+screens['p4-ubuntu-04-red'] = installer('Conexiones de red', [
   ind(2, 'Configure al menos una interfaz que este servidor pueda usar para'),
   ind(2, 'comunicarse con otras máquinas, y que preferiblemente proporcione'),
   ind(2, 'acceso a las actualizaciones.'),
   '',
   ind(4, '  NOMBRE   TIPO  NOTAS'),
-  ind(4, `{{sel:[ ${pad(C.iface, 8)} eth   -${' '.repeat(42)} ▸ ]}}`),
-  ind(4, `    static  ${C.ip}/24`),
-  ind(4, '    {{dim:Red Hat, Inc. Virtio network device}}'),
+  ind(4, `[ ${pad(C.iface, 8)} eth   -${' '.repeat(42)} ▸ ]`),
+  ind(4, '    disabled   {{dim:autoconfiguration failed}}'),
+  ind(4, `    {{dim:${C.mac} / Red Hat, Inc. / Virtio network device}}`),
   '',
   ind(4, '[ Crear bond ▸ ]'),
-]);
+], ['Continuar sin red', 'Atrás']);
 
-screens['p4-ubuntu-06-almacenamiento'] = installer('Configuración de almacenamiento guiada', [
+screens['p4-ubuntu-05-almacenamiento'] = installer('Configuración de almacenamiento guiada', [
   ind(2, 'Configure un diseño de almacenamiento guiado o cree uno personalizado:'),
   '',
   ind(2, '{{sel:(X)}} Usar un disco entero'),
@@ -155,7 +138,7 @@ screens['p4-ubuntu-06-almacenamiento'] = installer('Configuración de almacenami
   ind(2, '( ) Diseño de almacenamiento personalizado'),
 ]);
 
-screens['p4-ubuntu-07-resumen-discos'] = installer('Configuración de almacenamiento', [
+screens['p4-ubuntu-06-resumen-discos'] = installer('Configuración de almacenamiento', [
   ind(2, 'RESUMEN DEL SISTEMA DE ARCHIVOS'),
   '',
   ind(4, '  PUNTO DE MONTAJE   TAMAÑO    TIPO        TIPO DE DISPOSITIVO'),
@@ -174,7 +157,7 @@ screens['p4-ubuntu-07-resumen-discos'] = installer('Configuración de almacenami
   ind(4, `[ /dev/sda                       local disk         ${C.disco} ▸ ]`),
 ]);
 
-screens['p4-ubuntu-08-perfil'] = installer('Configuración del perfil', [
+screens['p4-ubuntu-07-perfil'] = installer('Configuración del perfil', [
   ind(2, 'Introduzca el nombre de usuario y la contraseña que usará para iniciar'),
   ind(2, 'sesión en el sistema.'),
   '',
@@ -183,7 +166,7 @@ screens['p4-ubuntu-08-perfil'] = installer('Configuración del perfil', [
     .flatMap(([l, v]) => l ? ['', `${l.padStart(30)}  ${v}`] : [`${''.padStart(30)}  ${v}`]),
 ]);
 
-screens['p4-ubuntu-09-ssh'] = installer('Configuración de SSH', [
+screens['p4-ubuntu-08-ssh'] = installer('Configuración de SSH', [
   ind(2, 'Puede elegir instalar el paquete del servidor OpenSSH para permitir el'),
   ind(2, 'acceso remoto seguro a su servidor.'),
   '',
@@ -195,7 +178,7 @@ screens['p4-ubuntu-09-ssh'] = installer('Configuración de SSH', [
   ind(10, '{{dim:Puede importar sus claves SSH desde GitHub o Launchpad.}}'),
 ]);
 
-screens['p4-ubuntu-10-instalacion-completa'] = installer('¡Instalación completa!', [
+screens['p4-ubuntu-09-instalacion-completa'] = installer('¡Instalación completa!', [
   '  ┌' + '─'.repeat(74) + '┐',
   ...[
     'configuring apt',
@@ -217,7 +200,7 @@ screens['p4-ubuntu-10-instalacion-completa'] = installer('¡Instalación complet
 // Primer arranque: consola de texto
 const P = `<span class="u">${C.usuario}@${C.host}</span>:<span class="d">~</span>$ `;
 const term = lines => page(`<pre style="padding:12px 16px 16px">${lines.join('\n')}</pre>`);
-screens['p4-ubuntu-11-primer-inicio'] = term([
+screens['p4-ubuntu-10-primer-inicio'] = term([
   esc(`Ubuntu ${C.version} ${C.host} tty1`),
   '',
   esc(`${C.host} login: ${C.usuario}`),
@@ -232,7 +215,7 @@ screens['p4-ubuntu-11-primer-inicio'] = term([
   esc(C.host),
   P + 'ip -br address',
   'lo               UNKNOWN        127.0.0.1/8 ::1/128',
-  esc(`${pad(C.iface, 16)} UP             ${C.ip}/24`),
+  esc(`${pad(C.iface, 16)} DOWN`),
   P + 'lsblk',
   'NAME                      MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS',
   'sda                         8:0    0   32G  0 disk',

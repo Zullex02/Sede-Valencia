@@ -376,8 +376,8 @@ asignación automática de IP mediante **DHCP** y proteja la red frente a servid
 | 1 | Planificación de la infraestructura (hardware, discos, red, nombre del servidor y dominio) | ✅ Completada |
 | 2 | Instalación de Windows Server 2025 en modo UEFI/GPT | ✅ Completada |
 | 3 | Configuración del almacenamiento (volúmenes `D:`, `E:` y `F:`) | ✅ Completada |
-| 4 | Configuración TCP/IP del servidor y pruebas de conectividad | ✅ Completada |
-| 5 | Instalación y configuración del servicio DHCP (ámbito, opciones, reserva para un equipo físico) | ✅ Completada |
+| 4 | Configuración TCP/IP del servidor (10.1.10.10/24, sin puerta de enlace hasta la práctica 5) y ping al switch | ✅ Completada |
+| 5 | Instalación y configuración del servicio DHCP (ámbito `VLAN110-Servidors`, 10.1.10.100 a 10.1.10.200; las opciones y la reserva se añadieron en la práctica 5) | ✅ Completada |
 | 6 | Servidor DHCP no autorizado en Ubuntu Server y protección con DHCP Snooping en el switch | ✅ Completada |
 
 <a id="instalacion-ubuntu-server"></a>
@@ -386,9 +386,10 @@ asignación automática de IP mediante **DHCP** y proteja la red frente a servid
 
 Pasos de la instalación de la máquina virtual Ubuntu Server en Proxmox. El mismo procedimiento sirve para el equipo Ubuntu Server que actúa como servidor DHCP no autorizado en la tarea 6.
 
-> ℹ️ Estas capturas son **recreaciones** de la consola de la instalación (no hay foto original). Valores usados:
-> servidor `srv-ubuntu`, usuario `admin`, interfaz `ens18` con IP `10.1.10.3/24`, puerta de enlace `10.1.10.1`, DNS `8.8.8.8` y disco de 32 GB.
-> Si alguno no coincide con vuestra instalación, se cambia en [`generar_ubuntu.js`](../Imgs/capturas/generar_ubuntu.js) y se vuelven a generar.
+> ℹ️ Estas capturas son **recreaciones** de la consola de la instalación (no hay foto original). Usan los datos reales
+> de la VM 101 que salen en las fotos de la práctica 5: servidor `valencia2`, usuario `sede`, interfaz `ens18`
+> (VirtIO, MAC `BC:24:11:F9:19:D2`) que se quedó **sin configurar** al acabar la instalación. El disco de 32 GB no sale en ninguna foto.
+> Si algún valor no coincide, se cambia en [`generar_ubuntu.js`](../Imgs/capturas/generar_ubuntu.js) y se vuelven a generar.
 
 #### Paso 1 · Idioma del instalador
 
@@ -414,68 +415,61 @@ Elegimos **Ubuntu Server** (instalación estándar, no la mínima).
   <img src="../Imgs/capturas/p4-ubuntu-03-tipo-instalacion.png" alt="Tipo de instalación" width="700">
 </p>
 
-#### Paso 4 · Configuración IPv4
+#### Paso 4 · Conexiones de red
 
-Editamos la interfaz `ens18` y le asignamos una **IP estática** en la VLAN 110 (Servidors), con el switch como puerta de enlace.
-
-<p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-04-red-ipv4.png" alt="Configuración IPv4" width="700">
-</p>
-
-#### Paso 5 · Conexiones de red
-
-Comprobamos que la interfaz queda configurada en modo `static`.
+La interfaz `ens18` no consiguió IP por DHCP (*autoconfiguration failed*) y seguimos con **Continuar sin red**.
+Por eso, al acabar, `ens18` estaba caída: la red se configuró después, en la [práctica 5](#practica-5), con netplan.
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-05-red.png" alt="Conexiones de red" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-04-red.png" alt="Conexiones de red" width="700">
 </p>
 
-#### Paso 6 · Almacenamiento guiado
+#### Paso 5 · Almacenamiento guiado
 
 Usamos el disco entero `/dev/sda` y lo configuramos como **grupo LVM**.
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-06-almacenamiento.png" alt="Almacenamiento guiado" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-05-almacenamiento.png" alt="Almacenamiento guiado" width="700">
 </p>
 
-#### Paso 7 · Resumen del almacenamiento
+#### Paso 6 · Resumen del almacenamiento
 
 Revisamos las particiones: `/boot/efi` (la VM arranca en UEFI), `/boot` y `/` sobre un volumen lógico LVM.
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-07-resumen-discos.png" alt="Resumen del almacenamiento" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-06-resumen-discos.png" alt="Resumen del almacenamiento" width="700">
 </p>
 
-#### Paso 8 · Perfil
+#### Paso 7 · Perfil
 
 Indicamos el nombre del servidor y el usuario administrador.
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-08-perfil.png" alt="Perfil" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-07-perfil.png" alt="Perfil" width="700">
 </p>
 
-#### Paso 9 · SSH
+#### Paso 8 · SSH
 
 Instalamos el **servidor OpenSSH** para poder administrar el servidor de forma remota.
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-09-ssh.png" alt="SSH" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-08-ssh.png" alt="SSH" width="700">
 </p>
 
-#### Paso 10 · Instalación completa
+#### Paso 9 · Instalación completa
 
 Esperamos a que terminen todas las fases y reiniciamos.
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-10-instalacion-completa.png" alt="Instalación completa" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-09-instalacion-completa.png" alt="Instalación completa" width="700">
 </p>
 
-#### Paso 11 · Primer inicio y comprobación
+#### Paso 10 · Primer inicio y comprobación
 
-Iniciamos sesión y comprobamos el nombre del equipo, la IP (`ip -br address`) y los discos (`lsblk`).
+Iniciamos sesión y comprobamos el nombre del equipo, la red (`ip -br address`: `ens18` sale `DOWN`, sin IP) y los discos (`lsblk`).
 
 <p align="center">
-  <img src="../Imgs/capturas/p4-ubuntu-11-primer-inicio.png" alt="Primer inicio y comprobación" width="700">
+  <img src="../Imgs/capturas/p4-ubuntu-10-primer-inicio.png" alt="Primer inicio y comprobación" width="700">
 </p>
 
 ### ✅ Resultado
