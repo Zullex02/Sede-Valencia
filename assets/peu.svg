@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="120" viewBox="0 0 1200 120" role="img" aria-label="Sede València">
+  <style>
+    .w1{animation:w 9s linear infinite}.w2{animation:w 6s linear infinite reverse}.w3{animation:w 12s linear infinite}
+    @keyframes w{to{transform:translateX(-600px)}}
+  </style>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
+  <g class="w3" opacity=".25"><path d="M0 60 Q150 20 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 V120 H0Z" fill="url(#g)"/></g>
+  <g class="w2" opacity=".4"><path d="M0 75 Q150 45 300 75 T600 75 T900 75 T1200 75 T1500 75 T1800 75 V120 H0Z" fill="url(#g)"/></g>
+  <g class="w1" opacity=".85"><path d="M0 90 Q150 70 300 90 T600 90 T900 90 T1200 90 T1500 90 T1800 90 V120 H0Z" fill="url(#g)"/></g>
+  <text x="600" y="113" text-anchor="middle" font-family="'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="700" fill="#0b1220">SEDE VALÈNCIA · ASIX</text>
+</svg>
