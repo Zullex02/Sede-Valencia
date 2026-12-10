@@ -12,6 +12,9 @@ Són les que s'utilitzen a la [bitàcora setmanal](../Bitacora/Setmanal.md), amb
 - Es generen amb [`capturas/generar.js`](./capturas/generar.js) (Node + Playwright): `node generar.js <carpeta_eixida>`.
 - `p4-ubuntu-NN-*.png`: instal·lació d'Ubuntu Server (pràctica 4). No hi ha foto original: es generen amb
   [`capturas/generar_ubuntu.js`](./capturas/generar_ubuntu.js), on es poden canviar els valors (IP, nom del servidor, usuari...).
+- `p5-NN-*.png`: pràctica 5 (connectivitat a Internet). Es generen amb
+  [`capturas/generar_p5.js`](./capturas/generar_p5.js) a partir de les fotos de [`p5/`](./p5).
+  La `p5-26` (fitxers de cloud-init i netplan) no té foto: és el contingut dels fitxers que vam crear.
 - `p2-08-asignar-puertos.png` substitueix les dues fotos `p2-08a` i `p2-08b`.
 - A les captures s'han omés els errors de teclat (contrasenyes fallides, `erxit`, `show ip brief`) i,
   al resum de Proxmox, el correu electrònic.
@@ -42,3 +45,20 @@ Són les que s'utilitzen a la [bitàcora setmanal](../Bitacora/Setmanal.md), amb
 | `p3-04-seleccion-iso.jpg` | Selecció de la ISO i del tipus de SO |
 | `p3-05-sistema.jpg` | Configuració del sistema (OVMF/UEFI, VirtIO SCSI) |
 | `p3-06-disco.jpg` | Configuració del disc de 32 GB |
+
+## Pràctica 5 · Connectivitat a Internet (4 de desembre)
+
+Les 37 fotos originals estan a la carpeta [`p5/`](./p5) (reduïdes a 1400 px). La bitàcora utilitza les captures
+recreades `capturas/p5-*.png` i enllaça cada una amb la seua foto.
+
+| Fotos | Contingut |
+|---|---|
+| `01` a `03` | Estat del switch: `show ip interface brief`, `show ip route`, `show vlan brief` |
+| `04` a `09` | Windows Server: `ipconfig`, xarxa de la VM a Proxmox, `netsh` i proves de `ping` |
+| `10` a `14` | Switch: `ping` des de la VLAN 110, CDP, Gi0/47 i proves de NAT i ACL (que estan al router) |
+| `15` | `ping 8.8.8.8` des del PC del laboratori (el centre filtra l'ICMP) |
+| `16` | Windows Server: `tracert -d 8.8.8.8` |
+| `17` a `23` | Router: interfícies, rutes, NAT, ACL, `telnet 8.8.8.8 53` i ruta `10.1.0.0/16` |
+| `24` | Windows Server: `ping` al router i `nslookup` correctes |
+| `25` a `33` | Servidor DHCP: àmbits, opcions i reserva de l'Ubuntu Server |
+| `34` a `37` | Ubuntu Server: cloud-init, netplan amb DHCP i IP de la reserva |

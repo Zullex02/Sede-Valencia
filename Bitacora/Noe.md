@@ -12,6 +12,7 @@
 - [Semana del 19 al 23 de octubre · Reparto de tareas y reinstalación de Proxmox](#semana-del-19-al-23-de-octubre)
 - [Semana del 2 al 6 de noviembre · Máquinas virtuales](#semana-del-2-al-6-de-noviembre)
 - [Práctica 4 · Windows Server 2025 y DHCP](#practica-4)
+- [Práctica 5 · Conectividad a Internet](#practica-5)
 - [Estado actual del proyecto](#estado-actual)
 - [Resumen de responsabilidades](#resumen-de-responsabilidades)
 
@@ -110,14 +111,52 @@ La práctica 4 se ha realizado **de forma completa**.
 
 ---
 
+<a id="practica-5"></a>
+
+## Práctica 5 · Conectividad a Internet
+
+> **4 de diciembre de 2026** · ✅ **Completada** (falta probar los clientes Linux) · Trabajo del grupo: [Práctica 5](./Setmanal.md#practica-5)
+
+### Qué he hecho
+
+- **Coordinación:** como el switch y el router son compartidos con otros grupos, he organizado el trabajo para tocar solo nuestras VLAN (110, 120, 130 y 199) y nuestros puertos (Gi0/1 a Gi0/10).
+- **Diagnóstico de la red:** seguimos el camino de los paquetes desde el Windows Server hasta el router para encontrar dónde se perdían.
+- **Configuración:** ruta de vuelta en el router, ámbitos DHCP para las cuatro VLAN, reserva para el Ubuntu Server y red del Ubuntu con netplan.
+- **Documentación:** he redactado la memoria de la práctica 5, que ya está incluida en el [PDF general](../Documentacio/Practiques_1-5_Seu_Valencia.pdf).
+
+### Problemas encontrados
+
+| Problema | Causa | Estado |
+|---|---|---|
+| El Windows Server no salía de su red | No tenía puerta de enlace ni DNS | ✅ Solucionado con `netsh` |
+| Las respuestas no volvían a `10.1.x.x` | Al router le faltaba la ruta hacia nuestra red | ✅ Solucionado con `ip route 10.1.0.0 255.255.0.0 172.16.2.2` |
+| El ping a `8.8.8.8` siempre falla | La red del centro bloquea el ICMP hacia fuera | ✅ Comprobamos Internet con DNS y TCP |
+| Ámbito de la VLAN 199 creado con `10.1.40.0` | Errata al escribir el comando | ✅ Borrado y creado como `10.1.99.0` |
+| El Ubuntu Server no tenía red | cloud-init dejaba `ethernets` vacío | ✅ Red de cloud-init desactivada y netplan con DHCP |
+| El Ubuntu no cogía la IP de la reserva | Se identificaba con DUID y no con la MAC | ✅ `dhcp-identifier: mac` en netplan |
+
+### Resultado
+
+| Tarea | Estado |
+|---|---|
+| Análisis de la red (switch, router y servidores) | ✅ |
+| Red del Windows Server | ✅ |
+| Ruta de vuelta en el router | ✅ (falta que el profesor la guarde) |
+| Ámbitos DHCP para las cuatro VLAN | ✅ |
+| Ubuntu Server con IP por reserva e Internet | ✅ |
+| Prueba de Internet en los clientes Linux | ⏳ Pendiente |
+
+---
+
 <a id="estado-actual"></a>
 
 ## Estado actual del proyecto
 
-> **20 de noviembre de 2026** · 🟢 **Estado correcto**
+> **10 de diciembre de 2026** · 🟢 **Estado correcto**
 
-- Todas las prácticas hasta la fecha están terminadas y no quedan incidencias abiertas.
-- El siguiente objetivo del grupo es **mejorar las VLAN** de la sede. Como cap de projecte, me encargo de repartir y supervisar estas tareas ([líneas de trabajo](./Setmanal.md#estado-actual)).
+- Las prácticas 1 a 5 están terminadas. El Windows Server y el Ubuntu Server ya tienen salida a Internet.
+- Queda pendiente probar Internet en los clientes Linux, que el profesor guarde la configuración del router y poner `ip helper-address` en el switch para que el DHCP llegue a las VLAN 120, 130 y 199.
+- El siguiente objetivo del grupo sigue siendo **mejorar las VLAN** de la sede. Como cap de projecte, me encargo de repartir y supervisar estas tareas ([líneas de trabajo](./Setmanal.md#estado-actual)).
 
 ---
 

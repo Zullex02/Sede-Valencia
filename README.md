@@ -2,7 +2,7 @@
 
 Projecte de desplegament de la infraestructura de xarxa i servidors de la seu de València:
 instal·lació de **Proxmox VE**, configuració del switch **Cisco Catalyst** amb VLANs i creació
-de màquines virtuals (Ubuntu Server, Linux Mint i Windows Server 2025).
+de màquines virtuals (Ubuntu Server, Linux Mint i Windows Server 2025) i connexió a Internet.
 
 ## 👥 Integrants
 
@@ -29,7 +29,7 @@ de màquines virtuals (Ubuntu Server, Linux Mint i Windows Server 2025).
 
 | Document | Contingut |
 |---|---|
-| [Pràctiques 1-4 (PDF)](./Documentacio/Practiques_1-4_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 4 |
+| [Pràctiques 1-5 (PDF)](./Documentacio/Practiques_1-5_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 5 |
 
 ## 📅 Seguiment del projecte
 
@@ -40,7 +40,8 @@ de màquines virtuals (Ubuntu Server, Linux Mint i Windows Server 2025).
 | [19-25 d'octubre](./Bitacora/Setmanal.md#semana-19-25-de-octubre) | Creació de la màquina virtual Ubuntu a Proxmox |
 | [2-6 de novembre](./Bitacora/Setmanal.md#semana-2-6-de-noviembre) | Màquines virtuals: Ubuntu Server, Linux Mint i Windows Server 2025 |
 | [Pràctica 4](./Bitacora/Setmanal.md#practica-4) | Windows Server 2025, DHCP i DHCP Snooping · instal·lació d'Ubuntu Server ✅ |
-| [Estat actual](./Bitacora/Setmanal.md#estado-actual) | Projecte en estat correcte · millora de les VLANs |
+| [Pràctica 5](./Bitacora/Setmanal.md#practica-5) | Connectivitat a Internet dels servidors i DHCP per a totes les VLAN ✅ |
+| [Estat actual](./Bitacora/Setmanal.md#estado-actual) | Servidors amb Internet · falta provar els clients i millorar les VLANs |
 
 ## 📁 Estructura del repositori
 

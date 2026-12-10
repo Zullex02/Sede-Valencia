@@ -16,7 +16,8 @@ Bitácora conjunta del grupo **Sede València**. Cada semana recoge el objetivo,
 | [19-25 de octubre](#semana-19-25-de-octubre) | Práctica 3: máquina virtual Ubuntu en Proxmox | ✅ Completada |
 | [2-6 de noviembre](#semana-2-6-de-noviembre) | Máquinas virtuales: Ubuntu Server, Linux Mint y Windows Server 2025 | ✅ Completada |
 | [Práctica 4](#practica-4) | Windows Server 2025, DHCP y DHCP Snooping · instalación de Ubuntu Server | ✅ Completada |
-| [Estado actual](#estado-actual) | Proyecto en estado correcto · mejora de las VLAN | 🔵 En curso |
+| [Práctica 5](#practica-5) | Conectividad a Internet · DHCP para todas las VLAN | ✅ Completada |
+| [Estado actual](#estado-actual) | Internet en servidores · pendiente clientes y mejora de las VLAN | 🔵 En curso |
 
 ### 🌐 Datos de red de la sede
 
@@ -485,21 +486,337 @@ Iniciamos sesión y comprobamos el nombre del equipo, la IP (`ip -br address`) y
 
 ---
 
+<a id="practica-5"></a>
+
+## Práctica 5 · Conectividad a Internet de la infraestructura
+
+> **4 de diciembre de 2026** · Salida a Internet del Windows Server y del Ubuntu Server, y DHCP para todas las VLAN · ✅ **Práctica completada**
+
+### 🎯 Objetivo
+
+Conectar a Internet la infraestructura del grupo: el Windows Server con el servicio DHCP, el Ubuntu Server y los
+clientes Linux. El switch Cisco de capa 3 y el router son **compartidos con otros grupos**, así que solo tocamos
+nuestras VLAN (110, 120, 130 y 199) y los puertos Gi0/1 a Gi0/10.
+
+| Equipo | Interfaz | Dirección IP | Función |
+|---|---|---|---|
+| Switch `SW-BIL-3560` | Vlan110 | `10.1.10.1/24` | Puerta de enlace de los servidores |
+| Switch `SW-BIL-3560` | Vlan120, Vlan130, Vlan199 | `10.1.20.1`, `10.1.30.1`, `10.1.99.1` | Puertas de enlace de las otras VLAN |
+| Switch `SW-BIL-3560` | Gi0/47 | `172.16.2.2/30` | Enlace con el router |
+| `RouterInternet` (Cisco 2921) | Gi0/0 | `172.16.2.1/30` | Enlace con el switch |
+| `RouterInternet` (Cisco 2921) | Gi0/2 | `10.2.1.150/24` (DHCP) | Salida a la red del centro |
+| Proxmox (`sede`) | vmbr0 | `10.1.10.2` | Host de las máquinas virtuales |
+| Windows Server (`WS2025-ASIX01`) | Ethernet | `10.1.10.10/24` (fija) | Servidor DHCP |
+| Ubuntu Server (`valencia2`) | ens18 | `10.1.10.20/24` (reserva) | Servidor |
+| DNS del centro | | `10.239.3.7` | Resolución de nombres |
+
+### Paso 1 · Análisis de la red actual
+
+Revisamos el switch: nuestras SVI ya tienen IP, pero solo la `Vlan110` está `up/up` porque es la única VLAN con equipos conectados.
+
+```text
+show ip interface brief
+show ip route
+show vlan brief
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-01-switch-show-ip-interface-brief.png" alt="show ip interface brief en el switch" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/01_switch_show_ip_interface_brief.jpg">Foto original</a></sub>
+</p>
+
+El switch tiene una ruta por defecto hacia `172.16.2.1` por Gi0/47 (el router) y nuestra red `10.1.10.0` aparece como conectada.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-02-switch-show-ip-route.png" alt="show ip route en el switch" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/02_switch_show_ip_route.jpg">Foto original</a></sub>
+</p>
+
+Los puertos Gi0/1, Gi0/2, Gi0/3, Gi0/9 y Gi0/10 están en la VLAN 110, el Gi0/4 en la 199 y del Gi0/5 al Gi0/8 en la VLAN 1.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-03-switch-show-vlan-brief.png" alt="show vlan brief" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/03_switch_show_vlan_brief.jpg">Foto original</a></sub>
+</p>
+
+El Windows Server tiene la IP fija `10.1.10.10/24`, pero **sin puerta de enlace** y con los DNS `fec0` que pone Windows cuando no hay ninguno, así que no puede salir de su red.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-04-windows-ipconfig-inicial.png" alt="ipconfig inicial del Windows Server" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/04_windows_ipconfig_inicial.jpg">Foto original</a></sub>
+</p>
+
+En Proxmox, la tarjeta de la VM está en `vmbr0` sin etiqueta VLAN: hereda la VLAN del puerto del switch donde está Proxmox (VLAN 110).
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-05-proxmox-xarxa-vm-windows.png" alt="Tarjeta de red de la VM del Windows Server" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/05_proxmox_xarxa_vm_windows.jpg">Foto original</a></sub>
+</p>
+
+### Paso 2 · Red del Windows Server
+
+Ponemos la puerta de enlace y el DNS del centro con `netsh`:
+
+```text
+netsh interface ipv4 set address name="Ethernet" static 10.1.10.10 255.255.255.0 10.1.10.1
+netsh interface ipv4 set dnsservers name="Ethernet" static 10.239.3.7 primary
+```
+
+El aviso «El servidor DNS configurado es incorrecto o no existe» sale porque `netsh` valida el DNS y en ese momento todavía no había salida. La configuración se guarda igualmente.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-06-windows-netsh.png" alt="netsh" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/06_windows_netsh_dns_error_validacio.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-07-windows-ipconfig-corregit.png" alt="ipconfig corregido" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/08_windows_ipconfig_corregit.jpg">Foto original</a></sub>
+</p>
+
+### Paso 3 · Diagnóstico de la conectividad
+
+El Windows llega a la puerta de enlace pero **no al router**, y `tracert` se queda en el primer salto: el paquete sale, pero la respuesta no vuelve.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-08-windows-ping.png" alt="ping a la puerta de enlace y al router" width="500">
+  <br><sub>📷 <a href="../Imgs/p5/09_windows_ping_gateway_ok_router_ko.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-09-windows-tracert.png" alt="tracert -d 8.8.8.8" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/16_windows_tracert.jpg">Foto original</a></sub>
+</p>
+
+Desde el switch, con origen en la VLAN 110, tampoco responde. Con CDP vemos que el único vecino es `RouterInternet` (Cisco 2921) en Gi0/47: salimos por el router común. La IP del switch en ese enlace es `172.16.2.2`.
+
+```text
+ping 172.16.2.1 source vlan 110
+show cdp neighbors
+show ip interface brief | include 0/47
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-10-switch-ping-cdp.png" alt="ping desde la VLAN 110 y CDP" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/10_switch_ping_source_vlan110_i_cdp.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-11-switch-gi047.png" alt="IP del switch en Gi0/47" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/11_switch_ip_gi0-47.jpg">Foto original</a></sub>
+</p>
+
+Entramos al router (`telnet 172.16.2.1`). Sale por Gi0/2 (`10.2.1.150` por DHCP) y tiene rutas hacia otras sedes, pero **ninguna hacia `10.1.x.x`**: por eso las respuestas no vuelven.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-12-router-interfaces-rutes.png" alt="Interfaces y rutas del router" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/17_router_interfaces_i_rutes.jpg">Foto original</a></sub>
+</p>
+
+El NAT usa la ACL `ACL_NAT_INTERNET`, y la línea 20 (`10.0.0.0 0.255.255.255`) ya incluye nuestra red, así que no hay que tocarla.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-13-router-nat-acl.png" alt="NAT y ACL del router" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/19_router_nat_i_acl.jpg">Foto original</a></sub>
+</p>
+
+El router llega a su puerta de enlace (`10.2.1.254`) pero ni él hace ping a `8.8.8.8` ni a `10.239.3.7`. Con `telnet 8.8.8.8 53` la conexión se **abre**: el router sí tiene Internet, lo que pasa es que **la red del centro bloquea el ping (ICMP)** hacia fuera. Por eso comprobaremos la conectividad con DNS, TCP y navegación.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-14-router-ping-gateway-dns.png" alt="ping a la puerta de enlace y al DNS del centro" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/20_router_ping_gateway_centre.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-15-router-telnet-53-dhcp.png" alt="telnet al puerto 53 y concesión DHCP" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/21_router_telnet_53_i_dhcp_lease.jpg">Foto original</a></sub>
+</p>
+
+### Paso 4 · Ruta de vuelta en el router
+
+Añadimos en el router la ruta hacia todas nuestras VLAN (`10.1.0.0/16`) a través del switch:
+
+```text
+configure terminal
+ip route 10.1.0.0 255.255.0.0 172.16.2.2
+end
+show ip route | include 10.1
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-16-router-ruta-10-1.png" alt="Ruta 10.1.0.0/16 en el router" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/22_router_ruta_10-1_afegida.jpg">Foto original</a></sub>
+</p>
+
+El ping del router al Windows falla porque el cortafuegos de Windows Server bloquea el ping entrante, pero no afecta a la salida a Internet. Desde el Windows, ahora el router responde y el DNS del centro resuelve `google.com` (`forcesafesearch.google.com` es el filtro de búsqueda segura del centro).
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-17-windows-ping-router-nslookup.png" alt="ping al router y nslookup" width="500">
+  <br><sub>📷 <a href="../Imgs/p5/24_windows_ping_router_i_nslookup_ok.jpg">Foto original</a></sub>
+</p>
+
+> ⚠️ **Pendiente:** pedir al profesor que guarde la configuración del router (`copy running-config startup-config`). Si no, la ruta se pierde al reiniciarlo.
+
+### Paso 5 · Servidor DHCP
+
+El servicio no tenía ninguna opción configurada y el ámbito `10.1.10.0` ya existía, así que creamos los otros tres, uno por VLAN, con el rango `.100` a `.200` para no chocar con las IP fijas.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-18-dhcp-estat-inicial.png" alt="Estado inicial del DHCP" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/25_dhcp_estat_inicial.jpg">Foto original</a></sub>
+</p>
+
+El ámbito de la VLAN 199 se creó por error con la red `10.1.40.0`. Lo borramos y lo creamos bien como `10.1.99.0`:
+
+```powershell
+Remove-DhcpServerv4Scope -ScopeId 10.1.40.0 -Force
+Add-DhcpServerv4Scope -Name "VLAN199-Gestio" -StartRange 10.1.99.100 -EndRange 10.1.99.200 -SubnetMask 255.255.255.0 -State Active
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-19-dhcp-ambits-errada.png" alt="Ámbitos con el error 10.1.40.0" width="500">
+  <br><sub>📷 <a href="../Imgs/p5/27_dhcp_scopes_amb_error_10-1-40.jpg">Foto original</a></sub>
+</p>
+
+Después ponemos la puerta de enlace (opción 3) de cada ámbito y el DNS (opción 6) para todo el servidor, y corregimos la errata del nombre del ámbito 199 (`VALN199`).
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-20-dhcp-opcions.png" alt="Opciones de puerta de enlace y DNS" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/29_dhcp_opcions_router_dns.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-21-dhcp-ambits-correctes.png" alt="Ámbitos y DNS correctos" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/30_dhcp_scopes_i_dns_correctes.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-22-dhcp-opcio-router.png" alt="Puerta de enlace por ámbito" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/31_dhcp_opcio_router_per_scope.jpg">Foto original</a></sub>
+</p>
+
+| Ámbito | VLAN | Rango | Puerta de enlace |
+|---|---|---|---|
+| `10.1.10.0/24` | 110 Servidors | `.100` a `.200` | `10.1.10.1` |
+| `10.1.20.0/24` | 120 Comercial | `.100` a `.200` | `10.1.20.1` |
+| `10.1.30.0/24` | 130 Administració | `.100` a `.200` | `10.1.30.1` |
+| `10.1.99.0/24` | 199 Gestió | `.100` a `.200` | `10.1.99.1` |
+
+DNS (opción 6) `10.239.3.7` para todos. Concesión de 8 días.
+
+> ℹ️ Los ámbitos de las VLAN 120, 130 y 199 solo funcionarán cuando el switch tenga `ip helper-address 10.1.10.10` en esas SVI, porque el servidor DHCP está en la VLAN 110.
+
+Para la IP fija del Ubuntu Server sacamos su MAC de Proxmox (`BC:24:11:F9:19:D2`) y creamos una reserva:
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-23-proxmox-xarxa-vm-ubuntu.png" alt="Tarjeta de red de la VM del Ubuntu Server" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/32_proxmox_xarxa_vm_ubuntu.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-24-dhcp-reserva.png" alt="Reserva del Ubuntu Server" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/33_dhcp_reserva_ubuntu.jpg">Foto original</a></sub>
+</p>
+
+### Paso 6 · Ubuntu Server
+
+La red la gestionaba cloud-init con el fichero vacío (`ethernets: {}`), así que `ens18` estaba `DOWN` y sin IP.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-25-ubuntu-netplan-cloud-init.png" alt="netplan de cloud-init vacío" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/34_ubuntu_netplan_cloud_init.jpg">Foto original</a></sub>
+</p>
+
+Desactivamos la red de cloud-init y creamos un netplan con DHCP:
+
+```yaml
+# /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+network: {config: disabled}
+```
+
+```yaml
+# /etc/netplan/01-dhcp.yaml
+network:
+  version: 2
+  ethernets:
+    ens18:
+      dhcp4: true
+      dhcp-identifier: mac
+```
+
+Sin `dhcp-identifier: mac` cogía la IP `10.1.10.100` y no la de la reserva, porque Ubuntu se identifica ante el DHCP con un DUID y no con la MAC. Los avisos de `netplan apply` salen porque el fichero aún no tenía permisos `600`.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-27-ubuntu-dhcp-10-1-10-100.png" alt="Ubuntu con IP 10.1.10.100" width="700">
+  <br><sub>📷 <a href="../Imgs/p5/36_ubuntu_dhcp_10-1-10-100.jpg">Foto original</a></sub>
+</p>
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-26-ubuntu-fitxers-xarxa.png" alt="Ficheros de cloud-init y netplan" width="600">
+  <br><sub>Recreación (no hay foto de este paso)</sub>
+</p>
+
+```bash
+sudo chmod 600 /etc/netplan/01-dhcp.yaml
+sudo netplan apply
+```
+
+Ahora tiene la IP de la reserva (`10.1.10.20`) y resuelve nombres. El ping a `8.8.8.8` falla por el filtro de ICMP del centro.
+
+<p align="center">
+  <img src="../Imgs/capturas/p5-28-ubuntu-reserva-nslookup.png" alt="Ubuntu con la IP de la reserva" width="600">
+  <br><sub>📷 <a href="../Imgs/p5/37_ubuntu_reserva_10-1-10-20_nslookup.jpg">Foto original</a></sub>
+</p>
+
+### Paso 7 · Verificación
+
+| Equipo | Configuración IP | Pruebas | Estado |
+|---|---|---|---|
+| Windows Server | `10.1.10.10` fija, puerta `10.1.10.1`, DNS `10.239.3.7` | `ping 10.1.10.1`, `ping 172.16.2.1`, `nslookup google.com` | ✅ |
+| Ubuntu Server | `10.1.10.20` por reserva DHCP, puerta `10.1.10.1` | `ip -br a`, `ip r`, `nslookup google.com` | ✅ |
+| Cliente Linux virtual | | | ⏳ Pendiente |
+| Cliente Linux físico | | | ⏳ Pendiente |
+
+### ⚠️ Incidencias y soluciones
+
+| Incidencia | Causa | Solución |
+|---|---|---|
+| El Windows Server no salía de su red | No tenía puerta de enlace ni DNS | `netsh` con puerta `10.1.10.1` y DNS `10.239.3.7` |
+| Desde `10.1.x.x` no se contestaba al router | Al router le faltaba la ruta de vuelta | `ip route 10.1.0.0 255.255.0.0 172.16.2.2` |
+| El ping a `8.8.8.8` siempre falla | La red del centro filtra el ICMP | Comprobar con `telnet` al puerto 53, `nslookup` y navegación |
+| Ámbito de la VLAN 199 con la red `10.1.40.0` | Errata en el comando | Borrado y creado de nuevo como `10.1.99.0` |
+| El Ubuntu Server no tenía red | cloud-init con `ethernets` vacío | Desactivar la red de cloud-init y netplan con DHCP |
+| El Ubuntu no cogía la reserva | Se identifica con DUID y no con la MAC | `dhcp-identifier: mac` en netplan |
+
+### ✅ Resultado
+
+- [x] Windows Server y Ubuntu Server con salida a Internet (comprobado con DNS y TCP).
+- [x] Ruta `10.1.0.0/16` añadida en el router.
+- [x] Un ámbito DHCP por VLAN, con su puerta de enlace y el DNS del centro.
+- [x] Reserva DHCP `10.1.10.20` para el Ubuntu Server.
+- [ ] Probar Internet en los clientes Linux (virtual y físico).
+- [ ] Guardar la configuración del router y poner `ip helper-address` en las SVI 120, 130 y 199.
+
+> 📄 Memoria completa: [Pràctiques 1-5 (PDF)](../Documentacio/Practiques_1-5_Seu_Valencia.pdf).
+
+---
+
 <a id="estado-actual"></a>
 
 ## Estado actual del proyecto
 
-> **Actualizado el 20 de noviembre de 2026** · 🟢 **Estado correcto**
+> **Actualizado el 10 de diciembre de 2026** · 🟢 **Estado correcto**
 
-Todas las prácticas hasta la fecha están terminadas y los problemas de semanas anteriores están resueltos.
+Las prácticas 1 a 5 están terminadas. Los servidores ya tienen salida a Internet y el DHCP tiene un ámbito para cada VLAN.
 
 | Componente | Estado |
 |---|---|
 | Servidor Proxmox (`sede`) | ✅ Funcionando |
 | Switch Catalyst 3560 y VLAN 110, 120, 130 y 199 | ✅ Funcionando |
-| MV Ubuntu Server | ✅ Instalada y configurada |
-| MV Linux Mint (cliente) | ✅ Instalada y configurada |
-| MV Windows Server 2025 · DHCP | ✅ Instalada y configurada |
+| Ruta `10.1.0.0/16` en el router | ✅ Añadida · ⚠️ falta guardarla |
+| MV Windows Server 2025 · DHCP | ✅ Internet y ámbitos para las cuatro VLAN |
+| MV Ubuntu Server | ✅ Internet e IP por reserva DHCP (`10.1.10.20`) |
+| Clientes Linux (virtual y físico) | ⏳ Falta probar Internet |
 | DHCP Snooping | ✅ Activo |
 
 ### 🎯 Siguiente objetivo: mejorar las VLAN
@@ -508,6 +825,7 @@ Ahora el grupo se centra en **mejorar la configuración de las VLAN** de la sede
 
 - [ ] Revisar la asignación de puertos de acceso de cada VLAN y documentarla en una tabla.
 - [ ] Llevar las VLAN hasta Proxmox (enlace troncal 802.1Q y bridge con VLAN) para que cada máquina virtual esté en su VLAN.
-- [ ] Hacer que el DHCP de Windows Server llegue a todas las VLAN (`ip helper-address` en cada interfaz VLAN).
+- [ ] Hacer que el DHCP de Windows Server llegue a todas las VLAN (`ip helper-address 10.1.10.10` en las SVI 120, 130 y 199). Los ámbitos ya están creados.
+- [ ] Probar Internet en los clientes Linux (`ip -br a`, `ip r`, `nslookup google.com`, `sudo apt update`).
 - [ ] Ajustar DHCP Snooping a las VLAN de la sede.
 - [ ] Guardar y documentar la configuración final del switch (`show running-config`).
