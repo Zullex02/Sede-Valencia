@@ -10,8 +10,12 @@ importants: els mateixos comandos, valors i eixides, però sense reflexos ni per
 Són les que s'utilitzen a la [bitàcora setmanal](../Bitacora/Setmanal.md), amb un enllaç a la foto original.
 
 - Es generen amb [`capturas/generar.js`](./capturas/generar.js) (Node + Playwright): `node generar.js <carpeta_eixida>`.
+- `p4-NN-*.png`: pràctica 4 (Windows Server, DHCP i DHCP Snooping) per a la memòria en PDF. Es generen amb
+  [`capturas/generar_p4.js`](./capturas/generar_p4.js). No hi ha fotos de la pràctica 4: les dades reals (VM 102 amb Intel E1000,
+  IP sense porta d'enllaç, àmbit `VLAN110-Servidors` sense opcions, switch `SW-BIL-3560`) s'han tret de les fotos de la pràctica 5.
+  Els discs, els volums, el servidor DHCP fals, el client i el DHCP Snooping mantenen els valors planificats.
 - `p4-ubuntu-NN-*.png`: instal·lació d'Ubuntu Server (pràctica 4). No hi ha foto original: es generen amb
-  [`capturas/generar_ubuntu.js`](./capturas/generar_ubuntu.js), on es poden canviar els valors (IP, nom del servidor, usuari...).
+  [`capturas/generar_ubuntu.js`](./capturas/generar_ubuntu.js) amb les dades reals de la VM 101 (`valencia2`, usuari `sede`, `ens18` sense xarxa).
 - `p5-NN-*.png`: pràctica 5 (connectivitat a Internet). Es generen amb
   [`capturas/generar_p5.js`](./capturas/generar_p5.js) a partir de les fotos de [`p5/`](./p5).
   La `p5-26` (fitxers de cloud-init i netplan) no té foto: és el contingut dels fitxers que vam crear.
