@@ -55,6 +55,16 @@ Y también participe en la creación y instalación de un Linux Mint.
 **Resultado:**
 Quedaron creadas, instaladas y configuradas las maquinas que necesita el grupo.
 
+ ## Semana del 30 al 4
+
+ **Objetivo:**
+ <br>
+ Conectividad a Internet de la infraestructura
+
+ **Trabajo realizado:**
+ <br>
+ 
+
 
 
 
