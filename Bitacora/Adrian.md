@@ -27,3 +27,10 @@ Esta semana me centre en seguir como iban quedando las maquinas y en tener al di
 
 * **Ordenar las maquinas:** Ayude a situar las tres maquinas nuevas (Ubuntu Server, Linux Mint y Windows Server 2025) dentro de la red de la sede, dejando bien puesta su IP fija en la zona de servidores.
 * **Escribir la bitacora:** Actualice el documento con el avance de las tres maquinas, anote los problemas que tuvimos al principio con los discos y los formatos en Windows Server 2025, y deje marcado que ya se habian solucionado.
+
+##  Semana del 1 al 6
+
+Esta semana me centre en seguir como se configuraba la red y en tener al dia la bitacora semanal:
+
+* **Ordenar la red:** Ayude a configurar nuestras VLAN y los puertos en el router y switch, ya que, compartimos estos con las demas sedes.
+* **Escribir la bitacora:** Documente el paso a paso de como configuramos todo ademas escribi algunas incidencias que nos pasaron.
