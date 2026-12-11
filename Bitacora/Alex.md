@@ -1,3 +1,6 @@
+**Semana del 1 al 11 de diciembre de 2026**
+
+
 **Semana del 9 al 13 de noviembre de 2026**
 
 He colaborado en la planificación de la máquina virtual de Windows Server 2025, revisando la memoria RAM, los cuatro discos y el arranque UEFI. Hemos definido el nombre del servidor y la configuración de red, y realizado la instalación con una tabla de particiones GPT.
