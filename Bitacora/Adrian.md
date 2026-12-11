@@ -30,7 +30,7 @@ Esta semana me centre en seguir como iban quedando las maquinas y en tener al di
 
 ##  Semana del 1 al 6
 
-Esta semana me centre en seguir como se configuraba la red y en tener al dia la bitacora semanal:
+Esta semana me preocupe en como se configuraba la red y en tener al dia la bitacora semanal:
 
 * **Ordenar la red:** Ayude a configurar nuestras VLAN ademas de los puertos en el router y switch, ya que, compartimos estos con las demas sedes.
 * **Escribir la bitacora:** Documente el paso a paso de como configuramos la red correctamente para esta practica, ademas escribi algunas incidencias que nos pasaron realizando los pasos.
