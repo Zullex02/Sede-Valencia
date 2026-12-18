@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="./Bitacora/Setmanal.md"><b>📓 Bitàcora</b></a> ·
-  <a href="./Documentacio/Practiques_1-5_Seu_Valencia.pdf"><b>📄 Memòria PDF</b></a> ·
+  <a href="./Documentacio/Practiques_1-6_Seu_Valencia.pdf"><b>📄 Memòria PDF</b></a> ·
   <a href="#-topologia"><b>🌐 Topologia</b></a> ·
   <a href="#-equip"><b>👥 Equip</b></a> ·
   <a href="./Imgs/readme.md"><b>🖼️ Imatges</b></a>
@@ -140,7 +140,7 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 
 | Document | Contingut |
 |---|---|
-| 📕 [Pràctiques 1-5 (PDF)](./Documentacio/Practiques_1-5_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 5 |
+| 📕 [Pràctiques 1-6 (PDF)](./Documentacio/Practiques_1-6_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 6 |
 | 📗 [Pràctica 6 (PDF)](./Documentacio/Practica_6_DNS_Seu_Valencia.pdf) · [Word](./Documentacio/Practica_6_DNS_Seu_Valencia.docx) | Memòria de la pràctica 6: servei DNS amb BIND 9 i rèplica de zones |
 | 📓 [Bitàcora setmanal](./Bitacora/Setmanal.md) | Seguiment setmanal amb captures de cada pas |
 | 🖼️ [Imatges](./Imgs/readme.md) | Fotos originals del laboratori i captures netes |

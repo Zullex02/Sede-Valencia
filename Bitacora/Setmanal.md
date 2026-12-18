@@ -799,7 +799,7 @@ Ahora tiene la IP de la reserva (`10.1.10.20`) y resuelve nombres. El ping a `8.
 - [ ] Probar Internet en los clientes Linux (virtual y físico).
 - [ ] Guardar la configuración del router y poner `ip helper-address` en las SVI 120, 130 y 199.
 
-> 📄 Memoria completa: [Pràctiques 1-5 (PDF)](../Documentacio/Practiques_1-5_Seu_Valencia.pdf).
+> 📄 Memoria completa: [Pràctiques 1-6 (PDF)](../Documentacio/Practiques_1-6_Seu_Valencia.pdf).
 
 ---
 
@@ -1145,7 +1145,7 @@ done
 - [ ] Delegación de `valencia.pi.com` desde la zona padre `pi.com`.
 - [ ] Consultar el primario de Madrid y revisar la zona de Sevilla en Oviedo.
 
-> 📄 Memoria completa: [Pràctica 6 (PDF)](../Documentacio/Practica_6_DNS_Seu_Valencia.pdf) · [Word](../Documentacio/Practica_6_DNS_Seu_Valencia.docx).
+> 📄 Memoria completa: [Pràctica 6 (PDF)](../Documentacio/Practica_6_DNS_Seu_Valencia.pdf) · [Word](../Documentacio/Practica_6_DNS_Seu_Valencia.docx) · incluida también en el [PDF general de las prácticas 1-6](../Documentacio/Practiques_1-6_Seu_Valencia.pdf).
 
 ---
 
@@ -1156,6 +1156,8 @@ done
 > **Actualizado el 18 de diciembre de 2026** · 🟡 **Estado correcto con pendientes**
 
 Las prácticas 1 a 6 están terminadas. Los servidores ya tienen salida a Internet, el DHCP tiene un ámbito para cada VLAN y la zona `valencia.pi.com` está publicada en `ns1` y replicada en Oviedo.
+
+La documentación está al día: la memoria de las prácticas 1 a 6 está en el [PDF general](../Documentacio/Practiques_1-6_Seu_Valencia.pdf) y las capturas de la práctica 6 son recreaciones limpias de las fotos del laboratorio.
 
 | Componente | Estado |
 |---|---|
@@ -1169,6 +1171,7 @@ Las prácticas 1 a 6 están terminadas. Los servidores ya tienen salida a Intern
 | DNS primario `ns1` (BIND 9 en `sede`) | ✅ Zona `valencia.pi.com` autoritativa |
 | DNS secundario `ns2` (Oviedo) | ✅ Réplica automática de la zona (serie `2026121105`) |
 | Delegación desde `pi.com` | ⏳ Pendiente (hay que saber quién gestiona la zona padre) |
+| Memoria de las prácticas 1 a 6 | ✅ [PDF general](../Documentacio/Practiques_1-6_Seu_Valencia.pdf) actualizado |
 | Zonas de Madrid y Sevilla | ⚠️ Madrid: primario no accesible · Sevilla: sin zona en Oviedo |
 
 ### 🎯 Siguiente objetivo: mejorar las VLAN

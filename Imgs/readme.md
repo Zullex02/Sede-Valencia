@@ -20,7 +20,7 @@ Són les que s'utilitzen a la [bitàcora setmanal](../Bitacora/Setmanal.md), amb
   [`capturas/generar_p5.js`](./capturas/generar_p5.js) a partir de les fotos de [`p5/`](./p5).
   La `p5-26` (fitxers de cloud-init i netplan) no té foto: és el contingut dels fitxers que vam crear.
 - `p6-NN-*.png`: pràctica 6 (servei DNS). Es generen amb [`capturas/generar_p6.js`](./capturas/generar_p6.js)
-  a partir de les fotos de [`p6/`](./p6), amb el mateix número de foto, i després es redueixen a 128 colors.
+  a partir de les fotos de [`p6/`](./p6), amb el mateix número de foto.
   Les línies que la foto talla per la dreta (el SOA complet, els logs de `apt`) es completen amb el valor que es veu en altres captures,
   s'omet el progrés de descàrrega d'`apt` i una línia mig tapada pel cursor (`systemctl st… named`) a la foto 31.
 - `p2-08-asignar-puertos.png` substitueix les dues fotos `p2-08a` i `p2-08b`.
