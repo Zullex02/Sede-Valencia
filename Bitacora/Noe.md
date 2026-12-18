@@ -13,6 +13,7 @@
 - [Semana del 2 al 6 de noviembre · Máquinas virtuales](#semana-del-2-al-6-de-noviembre)
 - [Práctica 4 · Windows Server 2025 y DHCP](#practica-4)
 - [Práctica 5 · Conectividad a Internet](#practica-5)
+- [Práctica 6 · Servicio DNS y réplica de zonas](#practica-6)
 - [Estado actual del proyecto](#estado-actual)
 - [Resumen de responsabilidades](#resumen-de-responsabilidades)
 
@@ -122,7 +123,6 @@ La práctica 4 se ha realizado **de forma completa**.
 - **Coordinación:** como el switch y el router son compartidos con otros grupos, he organizado el trabajo para tocar solo nuestras VLAN (110, 120, 130 y 199) y nuestros puertos (Gi0/1 a Gi0/10).
 - **Diagnóstico de la red:** seguimos el camino de los paquetes desde el Windows Server hasta el router para encontrar dónde se perdían.
 - **Configuración:** ruta de vuelta en el router, ámbitos DHCP para las cuatro VLAN, reserva para el Ubuntu Server y red del Ubuntu con netplan.
-- **Documentación:** he redactado la memoria de la práctica 5, que ya está incluida en el [PDF general](../Documentacio/Practiques_1-5_Seu_Valencia.pdf).
 
 ### Problemas encontrados
 
@@ -148,14 +148,49 @@ La práctica 4 se ha realizado **de forma completa**.
 
 ---
 
+<a id="practica-6"></a>
+
+## Práctica 6 · Servicio DNS y réplica de zonas
+
+> **11 de diciembre de 2026** · 🟡 **Completada con pendientes** · Trabajo del grupo: [Práctica 6](./Setmanal.md#practica-6)
+
+### Qué he hecho
+
+- **Coordinación:** he organizado el trabajo de la práctica: instalación de BIND 9 en `sede`, creación de la zona `valencia.pi.com`, pruebas desde los clientes y réplica en el servidor común de Oviedo.
+- **Coordinación con otras sedes:** como el secundario de Oviedo es compartido, he organizado con los otros grupos el alta de nuestra zona esclava y las pruebas de transferencia.
+- **Supervisión:** he seguido las incidencias (errata en `named.conf.options`, servicio bloqueado por systemd) hasta que quedaron resueltas.
+
+### Problemas encontrados
+
+| Problema | Causa | Estado |
+|---|---|---|
+| `named` no arrancaba | Errata `allow-tranfer` en `named.conf.options` | ✅ Detectada con `named-checkconf` y corregida |
+| El servicio seguía bloqueado tras corregir | systemd lo bloquea tras demasiados reinicios fallidos | ✅ `systemctl reset-failed named` |
+| `denied` en los registros de Oviedo | Eran de antes de dar de alta la zona esclava | ✅ Desaparecen al configurar el secundario |
+| No se puede hacer la delegación | No sabemos quién gestiona la zona padre `pi.com` | ⏳ Pendiente |
+| El primario de Madrid da `timed out` | No es accesible desde nuestro cliente | ⏳ Pendiente de revisar con el otro grupo |
+
+### Resultado
+
+| Tarea | Estado |
+|---|---|
+| BIND 9 en `sede` como servidor autoritativo (`ns1`) | ✅ |
+| Zona `valencia.pi.com` (SOA, NS, A, MX y CNAME) | ✅ |
+| Pruebas desde el Windows Server y el cliente Linux | ✅ |
+| Réplica en Oviedo (`ns2`) con `NOTIFY` | ✅ (serie `2026121105`) |
+| Oviedo responde con ns1 parado | ✅ |
+| Delegación desde `pi.com` | ⏳ Pendiente |
+
+---
+
 <a id="estado-actual"></a>
 
 ## Estado actual del proyecto
 
-> **10 de diciembre de 2026** · 🟢 **Estado correcto**
+> **18 de diciembre de 2026** · 🟡 **Estado correcto con pendientes**
 
-- Las prácticas 1 a 5 están terminadas. El Windows Server y el Ubuntu Server ya tienen salida a Internet.
-- Queda pendiente probar Internet en los clientes Linux, que el profesor guarde la configuración del router y poner `ip helper-address` en el switch para que el DHCP llegue a las VLAN 120, 130 y 199.
+- Las prácticas 1 a 6 están terminadas. Los servidores tienen salida a Internet y la zona `valencia.pi.com` está publicada en `ns1` y replicada en Oviedo (`ns2`).
+- Queda pendiente la delegación desde `pi.com`, revisar con los otros grupos el primario de Madrid y la zona de Sevilla en Oviedo, probar Internet en los clientes Linux, que el profesor guarde la configuración del router y poner `ip helper-address` en el switch.
 - El siguiente objetivo del grupo sigue siendo **mejorar las VLAN** de la sede. Como cap de projecte, me encargo de repartir y supervisar estas tareas ([líneas de trabajo](./Setmanal.md#estado-actual)).
 
 ---

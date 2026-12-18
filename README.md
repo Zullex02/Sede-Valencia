@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/pràctiques-1--5_completades-22c55e?style=flat-square" alt="Pràctiques 1-5 completades">
+  <img src="https://img.shields.io/badge/pràctiques-1--6_completades-22c55e?style=flat-square" alt="Pràctiques 1-6 completades">
   <img src="https://img.shields.io/badge/ara-millorar_les_VLAN-facc15?style=flat-square" alt="Ara: millorar les VLAN">
   <img src="https://img.shields.io/badge/xarxa-10.1.0.0%2F16-38bdf8?style=flat-square" alt="Xarxa 10.1.0.0/16">
   <img src="https://img.shields.io/github/last-commit/Zullex02/Sede-Valencia?style=flat-square&label=última%20actualització" alt="Última actualització">
@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="./Bitacora/Setmanal.md"><b>📓 Bitàcora</b></a> ·
-  <a href="./Documentacio/Practiques_1-5_Seu_Valencia.pdf"><b>📄 Memòria PDF</b></a> ·
+  <a href="./Documentacio/Practiques_1-6_Seu_Valencia.pdf"><b>📄 Memòria PDF</b></a> ·
   <a href="#-topologia"><b>🌐 Topologia</b></a> ·
   <a href="#-equip"><b>👥 Equip</b></a> ·
   <a href="./Imgs/readme.md"><b>🖼️ Imatges</b></a>
@@ -67,7 +67,7 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 ## 📈 Progrés
 
 <p align="center">
-  <img src="./assets/progres.svg" alt="Progrés: Setmana 1, pràctiques 2, 3, 4 i 5 completades; ara millorant les VLAN" width="100%">
+  <img src="./assets/progres.svg" alt="Progrés: Setmana 1, pràctiques 2, 3, 4, 5 i 6 completades; ara millorant les VLAN" width="100%">
 </p>
 
 | | Setmana | Contingut |
@@ -78,7 +78,8 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 | ✅ | [2-6 de novembre](./Bitacora/Setmanal.md#semana-2-6-de-noviembre) | Màquines virtuals: Ubuntu Server, Linux Mint i Windows Server 2025 |
 | ✅ | [Pràctica 4](./Bitacora/Setmanal.md#practica-4) | Windows Server 2025, DHCP i DHCP Snooping · instal·lació d'Ubuntu Server |
 | ✅ | [Pràctica 5](./Bitacora/Setmanal.md#practica-5) | Connectivitat a Internet i DHCP per a totes les VLAN |
-| 🔵 | [Estat actual](./Bitacora/Setmanal.md#estado-actual) | Servidors amb Internet · falta provar els clients i millorar les VLAN |
+| 🟡 | [Pràctica 6](./Bitacora/Setmanal.md#practica-6) | Servei DNS amb BIND 9 i rèplica de la zona a Oviedo · falta la delegació |
+| 🔵 | [Estat actual](./Bitacora/Setmanal.md#estado-actual) | DNS en marxa · falta la delegació, provar els clients i millorar les VLAN |
 
 ## 👥 Equip
 
@@ -139,7 +140,8 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 
 | Document | Contingut |
 |---|---|
-| 📕 [Pràctiques 1-5 (PDF)](./Documentacio/Practiques_1-5_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 5 |
+| 📕 [Pràctiques 1-6 (PDF)](./Documentacio/Practiques_1-6_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 6 |
+| 📗 [Pràctica 6 (PDF)](./Documentacio/Practica_6_DNS_Seu_Valencia.pdf) · [Word](./Documentacio/Practica_6_DNS_Seu_Valencia.docx) | Memòria de la pràctica 6: servei DNS amb BIND 9 i rèplica de zones |
 | 📓 [Bitàcora setmanal](./Bitacora/Setmanal.md) | Seguiment setmanal amb captures de cada pas |
 | 🖼️ [Imatges](./Imgs/readme.md) | Fotos originals del laboratori i captures netes |
 
