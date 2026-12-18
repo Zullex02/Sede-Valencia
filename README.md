@@ -67,7 +67,7 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 ## 📈 Progrés
 
 <p align="center">
-  <img src="./assets/progres.svg" alt="Progrés: Setmana 1, pràctiques 2, 3, 4 i 5 completades; ara millorant les VLAN" width="100%">
+  <img src="./assets/progres.svg" alt="Progrés: Setmana 1, pràctiques 2, 3, 4, 5 i 6 completades; ara millorant les VLAN" width="100%">
 </p>
 
 | | Setmana | Contingut |
