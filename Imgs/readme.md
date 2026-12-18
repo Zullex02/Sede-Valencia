@@ -19,6 +19,10 @@ Són les que s'utilitzen a la [bitàcora setmanal](../Bitacora/Setmanal.md), amb
 - `p5-NN-*.png`: pràctica 5 (connectivitat a Internet). Es generen amb
   [`capturas/generar_p5.js`](./capturas/generar_p5.js) a partir de les fotos de [`p5/`](./p5).
   La `p5-26` (fitxers de cloud-init i netplan) no té foto: és el contingut dels fitxers que vam crear.
+- `p6-NN-*.png`: pràctica 6 (servei DNS). Es generen amb [`capturas/generar_p6.js`](./capturas/generar_p6.js)
+  a partir de les fotos de [`p6/`](./p6), amb el mateix número de foto, i després es redueixen a 128 colors.
+  Les línies que la foto talla per la dreta (el SOA complet, els logs de `apt`) es completen amb el valor que es veu en altres captures,
+  s'omet el progrés de descàrrega d'`apt` i una línia mig tapada pel cursor (`systemctl st… named`) a la foto 31.
 - `p2-08-asignar-puertos.png` substitueix les dues fotos `p2-08a` i `p2-08b`.
 - A les captures s'han omés els errors de teclat (contrasenyes fallides, `erxit`, `show ip brief`) i,
   al resum de Proxmox, el correu electrònic.
@@ -66,3 +70,19 @@ recreades `capturas/p5-*.png` i enllaça cada una amb la seua foto.
 | `24` | Windows Server: `ping` al router i `nslookup` correctes |
 | `25` a `33` | Servidor DHCP: àmbits, opcions i reserva de l'Ubuntu Server |
 | `34` a `37` | Ubuntu Server: cloud-init, netplan amb DHCP i IP de la reserva |
+
+## Pràctica 6 · Servei DNS i rèplica de zones (11 de desembre)
+
+Les 35 fotos originals estan a la carpeta [`p6/`](./p6) (reduïdes a 1400 px), amb l'esquema DNS de la seu (`esquema.png`).
+La bitàcora i la [memòria](../Documentacio/Practica_6_DNS_Seu_Valencia.pdf) utilitzen les captures recreades `capturas/p6-*.png`.
+
+| Fotos | Contingut |
+|---|---|
+| `01` a `05` | `sede`: IP de `vmbr0`, instal·lació de BIND 9, estat del servei i errata `allow-tranfer` |
+| `06` a `11` | Zona `valencia.pi.com`: `named.conf.local`, fitxer de zona, `named-checkzone`, `dig` SOA i registres de la seu |
+| `12` a `14` | Proves des del Windows Server (`nslookup`) i des del client Linux (`dig`) |
+| `15` a `20` | AXFR denegat, `allow-transfer` i `also-notify` per a Oviedo, ns2 a la zona i `ping` a Oviedo |
+| `21a` a `21b` | Oviedo: zona esclava, transferència completada i SOA amb autoritat |
+| `22` a `28` | Canvi de `client1` i sèrie, NOTIFY a Oviedo i valor restaurat |
+| `29` a `31` | Primari parat: Oviedo continua responent; primari arrancat de nou |
+| `32` a `34` | Validació de les quatre zones al secundari i primaris de Bilbao i Madrid |
