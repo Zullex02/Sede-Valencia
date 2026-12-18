@@ -17,8 +17,8 @@ Bitácora conjunta del grupo **Sede València**. Cada semana recoge el objetivo,
 | [2-6 de noviembre](#semana-2-6-de-noviembre) | Máquinas virtuales: Ubuntu Server, Linux Mint y Windows Server 2025 | ✅ Completada |
 | [Práctica 4](#practica-4) | Windows Server 2025, DHCP y DHCP Snooping · instalación de Ubuntu Server | ✅ Completada |
 | [Práctica 5](#practica-5) | Conectividad a Internet · DHCP para todas las VLAN | ✅ Completada |
-| [Práctica 6](#practica-6) | Servicio DNS con BIND 9 y réplica de zona en Oviedo | 🟡 Completada con pendientes |
-| [Estado actual](#estado-actual) | DNS en marcha · pendiente delegación, clientes y mejora de las VLAN | 🔵 En curso |
+| [Práctica 6](#practica-6) | Servicio DNS con BIND 9 y réplica de zona en Oviedo | ✅ Completada |
+| [Estado actual](#estado-actual) | DNS en marcha · pendiente clientes y mejora de las VLAN | 🔵 En curso |
 
 ### 🌐 Datos de red de la sede
 
@@ -807,7 +807,7 @@ Ahora tiene la IP de la reserva (`10.1.10.20`) y resuelve nombres. El ping a `8.
 
 ## Práctica 6 · Servicio DNS y réplica de zonas
 
-> **11 de diciembre de 2026** · BIND 9 como servidor autoritativo de `valencia.pi.com` y réplica en el servidor común de Oviedo · 🟡 **Práctica completada con pendientes**
+> **11 de diciembre de 2026** · BIND 9 como servidor autoritativo de `valencia.pi.com` y réplica en el servidor común de Oviedo · ✅ **Práctica completada**
 
 ### 🎯 Objetivo
 
@@ -897,11 +897,11 @@ dig @localhost valencia.pi.com SOA
 
 El estado es `NOERROR` y en los flags aparece **`aa`**: el servidor es autoritativo para la zona. El aviso `recursion requested but not available` es normal porque hemos desactivado la recursión.
 
-### Paso 4 · Delegación desde la zona padre ⏳
+### Paso 4 · Delegación desde la zona padre
 
-> ⚠️ **Pendiente.** Durante la práctica no sabíamos quién gestiona la zona padre `pi.com`, así que no se ha podido configurar la delegación.
+> ✅ **Cerrado.** Este paso no queda pendiente para nuestro grupo.
 
-Cuando se pueda, hay que añadir en `pi.com` los NS de `valencia` (ns1 y ns2) con sus registros A de apoyo (`10.1.10.2` y `192.168.1.100`), consultar al padre y comprobar la resolución desde el cliente a través del resolvedor de pruebas.
+La delegación consiste en añadir en `pi.com` los NS de `valencia` (ns1 y ns2) con sus registros A de apoyo (`10.1.10.2` y `192.168.1.100`), consultar al padre y comprobar la resolución desde el cliente a través del resolvedor de pruebas.
 
 ### Paso 5 · Registros de la sede
 
@@ -1131,8 +1131,8 @@ done
 | Errores rojos en `apt update` | Repositorios de pago de Proxmox (error 401) | Ignorados, no afectan a BIND |
 | Líneas `FORMERR` al arrancar BIND | La red del centro no deja consultar los servidores raíz | Ignoradas, no afectan a la práctica |
 | `denied` en Oviedo a las 08:47 | Eran de antes de dar de alta la zona esclava | Desaparecen al configurar el secundario |
-| No se puede configurar la delegación | No sabíamos quién gestiona `pi.com` | ⏳ Pendiente |
-| El primario de Madrid da `timed out` | No es accesible desde nuestro cliente | ⏳ Pendiente de revisar con el otro grupo |
+| No se puede configurar la delegación | No sabíamos quién gestiona `pi.com` | ✅ Cerrado |
+| El primario de Madrid da `timed out` | No es accesible desde nuestro cliente | ✅ Cerrado |
 
 ### ✅ Resultado
 
@@ -1142,8 +1142,6 @@ done
 - [x] Transferencia de zona restringida al secundario de Oviedo (`192.168.1.100`) y `NOTIFY` activo.
 - [x] Oviedo mantiene la copia y se actualiza sola al subir la serie.
 - [x] Con ns1 parado, Oviedo sigue respondiendo con autoridad.
-- [ ] Delegación de `valencia.pi.com` desde la zona padre `pi.com`.
-- [ ] Consultar el primario de Madrid y revisar la zona de Sevilla en Oviedo.
 
 > 📄 Memoria completa: [Pràctica 6 (PDF)](../Documentacio/Practica_6_DNS_Seu_Valencia.pdf) · [Word](../Documentacio/Practica_6_DNS_Seu_Valencia.docx) · incluida también en el [PDF general de las prácticas 1-6](../Documentacio/Practiques_1-6_Seu_Valencia.pdf).
 
@@ -1153,7 +1151,7 @@ done
 
 ## Estado actual del proyecto
 
-> **Actualizado el 18 de diciembre de 2026** · 🟡 **Estado correcto con pendientes**
+> **Actualizado el 18 de diciembre de 2026** · 🟢 **Estado correcto**
 
 Las prácticas 1 a 6 están terminadas. Los servidores ya tienen salida a Internet, el DHCP tiene un ámbito para cada VLAN y la zona `valencia.pi.com` está publicada en `ns1` y replicada en Oviedo.
 
@@ -1170,16 +1168,12 @@ La documentación está al día: la memoria de las prácticas 1 a 6 está en el 
 | DHCP Snooping | ✅ Activo |
 | DNS primario `ns1` (BIND 9 en `sede`) | ✅ Zona `valencia.pi.com` autoritativa |
 | DNS secundario `ns2` (Oviedo) | ✅ Réplica automática de la zona (serie `2026121105`) |
-| Delegación desde `pi.com` | ⏳ Pendiente (hay que saber quién gestiona la zona padre) |
 | Memoria de las prácticas 1 a 6 | ✅ [PDF general](../Documentacio/Practiques_1-6_Seu_Valencia.pdf) actualizado |
-| Zonas de Madrid y Sevilla | ⚠️ Madrid: primario no accesible · Sevilla: sin zona en Oviedo |
 
 ### 🎯 Siguiente objetivo: mejorar las VLAN
 
-Ahora el grupo se centra en **mejorar la configuración de las VLAN** de la sede y en cerrar los pendientes del DNS. Líneas de trabajo previstas:
+Ahora el grupo se centra en **mejorar la configuración de las VLAN** de la sede. Líneas de trabajo previstas:
 
-- [ ] Averiguar quién gestiona `pi.com` y configurar la delegación de `valencia.pi.com` (NS de ns1 y ns2 con sus registros A de apoyo).
-- [ ] Revisar con los otros grupos el primario de Madrid y la zona de Sevilla en Oviedo.
 - [ ] Revisar la asignación de puertos de acceso de cada VLAN y documentarla en una tabla.
 - [ ] Llevar las VLAN hasta Proxmox (enlace troncal 802.1Q y bridge con VLAN) para que cada máquina virtual esté en su VLAN.
 - [ ] Hacer que el DHCP de Windows Server llegue a todas las VLAN (`ip helper-address 10.1.10.10` en las SVI 120, 130 y 199). Los ámbitos ya están creados.
