@@ -27,6 +27,8 @@ Esta semana me centre en seguir como iban quedando las maquinas y en tener al di
 
 * **Ordenar las maquinas:** Ayude a situar las tres maquinas nuevas (Ubuntu Server, Linux Mint y Windows Server 2025) dentro de la red de la sede, dejando bien puesta su IP fija en la zona de servidores.
 * **Escribir la bitacora:** Actualice el documento con el avance de las tres maquinas, anote los problemas que tuvimos al principio con los discos y los formatos en Windows Server 2025, y deje marcado que ya se habian solucionado.
+  
+---
 
 ##  Semana del 1 al 6
 
@@ -34,3 +36,21 @@ Esta semana me preocupe en como se configuraba la red y hacer la bitacora semana
 
 * **Ordenar la red:** Ayude a configurar nuestras VLAN ademas de los puertos en el router y switch, ya que, compartimos estos con las demas sedes.
 * **Escribir la bitacora:** Documente el paso a paso de como configuramos la red correctamente para esta practica, ademas escribi algunas incidencias que nos pasaron realizando los pasos.
+
+---
+
+##  Semana del 7 al 11
+
+Esta semana ayude al grupo con la practica del servidor DNS y con las fotos del laboratorio:
+
+* **Hacer las fotos:** Fui sacando las fotos de las pantallas mientras probabamos cosas (instalar el servidor DNS, crear la zona y comprobar que respondia) para tener pruebas de cada paso.
+* **Ayudar a Noe con los comandos:** Estuve con Noe mientras escribia los comandos en el servidor de la sede y le ayude a escribir algunos.
+
+---
+
+##  Semana del 14 al 19
+
+Esta semana me centre en terminar de escribir la bitacora y en dejar las fotos ordenadas:
+
+* **Ordenar las fotos:** Revise las fotos de la practica y deje solo las mas importantes, con el nombre que lleva cada una en la bitacora.
+* **Escribir la bitacora:** Junto con Miquel redacte la Practica 6 paso a paso, con los comandos, las capturas y actualice el estado actual del proyecto.
