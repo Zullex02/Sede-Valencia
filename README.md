@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Windows_Server_2025-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows Server 2025">
   <img src="https://img.shields.io/badge/Ubuntu_Server-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu Server">
   <img src="https://img.shields.io/badge/Linux_Mint-87CF3E?style=for-the-badge&logo=linuxmint&logoColor=white" alt="Linux Mint">
+  <img src="https://img.shields.io/badge/BIND_9-DNS-0891B2?style=for-the-badge" alt="BIND 9 DNS">
 </p>
 
 <p align="center">
@@ -36,11 +37,12 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 - 🪟 **Windows Server 2025** amb el servei **DHCP** (un àmbit per VLAN).
 - 🐧 **Ubuntu Server** i clients **Linux Mint**.
 - 🌍 **Connexió a Internet** a través del router del centre (Cisco 2921 amb NAT).
+- 🔎 **DNS autoritatiu** amb **BIND 9** per a `valencia.pi.com` (`ns1` a `sede`) i rèplica al secundari comú d'Oviedo (`ns2`).
 
 ## 🌐 Topologia
 
 <p align="center">
-  <img src="./assets/topologia.svg" alt="Topologia de xarxa: Internet, router, switch 3560, quatre VLAN i servidor Proxmox amb Windows Server i Ubuntu Server" width="100%">
+  <img src="./assets/topologia.svg" alt="Topologia de xarxa: Internet, router, secundari DNS d'Oviedo, switch 3560, quatre VLAN i servidor Proxmox amb el DNS ns1, Windows Server i Ubuntu Server" width="100%">
 </p>
 
 <details>
@@ -56,9 +58,11 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 
 | Equip | Adreça |
 |---|---|
-| Proxmox `sede` | `10.1.10.2` |
-| Windows Server `WS2025-ASIX01` (DHCP) | `10.1.10.10` |
+| Proxmox `sede` · DNS primari `ns1.valencia.pi.com` | `10.1.10.2` |
+| Windows Server `WS2025-ASIX01` (DHCP) · `dc.valencia.pi.com` | `10.1.10.10` |
 | Ubuntu Server `valencia2` | `10.1.10.20` (reserva) |
+| Client Linux `pc3` · `client1.valencia.pi.com` | `10.1.10.250` |
+| DNS secundari `srv-oviedo` · `ns2.valencia.pi.com` | `192.168.1.100` |
 | Switch ↔ router | `172.16.2.2` ↔ `172.16.2.1` (`/30`) |
 | DNS del centre | `10.239.3.7` |
 
@@ -141,6 +145,7 @@ Desplegament de la infraestructura de xarxa i servidors de la **seu de València
 | Document | Contingut |
 |---|---|
 | 📕 [Pràctiques 1-6 (PDF)](./Documentacio/Practiques_1-6_Seu_Valencia.pdf) | Memòria pas a pas de les pràctiques 1 a 6 |
+| 📘 [Pràctica 6 · DNS (PDF)](./Documentacio/Practica_6_DNS_Seu_Valencia.pdf) · [Word](./Documentacio/Practica_6_DNS_Seu_Valencia.docx) | Memòria de la pràctica 6: BIND 9 i rèplica de la zona |
 | 📓 [Bitàcora setmanal](./Bitacora/Setmanal.md) | Seguiment setmanal amb captures de cada pas |
 | 🖼️ [Imatges](./Imgs/readme.md) | Fotos originals del laboratori i captures netes |
 
@@ -153,8 +158,10 @@ Sede-Valencia/
 ├── Bitacora/
 │   ├── Setmanal.md     ← bitàcora conjunta del grup
 │   └── <Nom>.md        ← diari individual de cada membre
-├── Documentacio/       ← memòries de les pràctiques en PDF
-└── Imgs/               ← captures i fotos de les pràctiques (vegeu Imgs/readme.md)
+├── Documentacio/       ← memòries de les pràctiques (PDF i Word)
+└── Imgs/               ← vegeu Imgs/readme.md
+    ├── practica2 … practica6/   ← fotos originals i captures netes de cada pràctica
+    └── scripts/                 ← scripts que generen les captures
 ```
 
 </details>

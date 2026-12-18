@@ -100,11 +100,11 @@
     <g class="fade f4">
       <rect x="66" y="238" width="660" height="54" rx="10" fill="#020617" stroke="#1e293b"/>
       <circle cx="86" cy="252" r="4" fill="#ef4444"/><circle cx="100" cy="252" r="4" fill="#f59e0b"/><circle cx="114" cy="252" r="4" fill="#22c55e"/>
-      <clipPath id="typeclip"><rect x="84" y="258" width="0" height="30"><animate attributeName="width" from="0" to="560" begin="1.4s" dur="3s" fill="freeze" calcMode="discrete" values="0;28;56;84;112;140;168;196;224;252;280;308;336;364;392;420;448;476;504;532;560"/></rect></clipPath>
-      <text x="84" y="279" font-size="15" fill="#a7f3d0" class="mono" clip-path="url(#typeclip)">sede@valencia:~$ proxmox · cisco · vlans · dhcp · internet</text>
+      <clipPath id="typeclip"><rect x="84" y="258" width="0" height="30"><animate attributeName="width" from="0" to="600" begin="1.4s" dur="3s" fill="freeze" calcMode="discrete" values="0;30;60;90;120;150;180;210;240;270;300;330;360;390;420;450;480;510;540;570;600"/></rect></clipPath>
+      <text x="84" y="279" font-size="15" fill="#a7f3d0" class="mono" clip-path="url(#typeclip)">sede@valencia:~$ proxmox · cisco · vlans · dhcp · internet · dns</text>
       <rect x="86" y="264" width="9" height="18" fill="#a7f3d0" class="cursor"><animate attributeName="x" calcMode="discrete" begin="1.4s" dur="3s" fill="freeze" values="86;114;142;170;198;226;254;282;310;338;366;394;422;450;478;506;534;562;590;618;646"/></rect>
     </g>
 
-    <text x="70" y="326" font-size="13" fill="#64748b" class="mono fade f4">Pràctiques 1-5 completades · seguim amb la millora de les VLAN</text>
+    <text x="70" y="326" font-size="13" fill="#64748b" class="mono fade f4">Pràctiques 1-6 completades · seguim amb la millora de les VLAN</text>
   </g>
 </svg>
