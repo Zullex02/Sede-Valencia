@@ -1,0 +1,5 @@
+# Paquets i fitxers temporals
+*.whl
+__pycache__/
+node_modules/
+*.tmp
