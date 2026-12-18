@@ -794,7 +794,267 @@ Ahora tiene la IP de la reserva (`10.1.10.20`) y resuelve nombres. El ping a `8.
 > 📄 Memoria completa: [Pràctiques 1-5 (PDF)](../Documentacio/Practiques_1-5_Seu_Valencia.pdf).
 
 ---
+<!-- ============================================================
+  1) ÍNDICE: añade esta fila después de la de "Práctica 5"
+     y cambia el estado de la fila "Estado actual"
+============================================================ -->
 
+| [Práctica 6](#practica-6) | Servicio DNS con BIND 9 y réplica de zona en Oviedo | 🟡 Completada con pendientes |
+| [Estado actual](#estado-actual) | DNS en marcha · pendiente delegación, clientes y mejora de las VLAN | 🔵 En curso |
+
+
+<!-- ============================================================
+  2) DATOS DE RED: añade esta tabla debajo de la lista de
+     "Servidor Proxmox"
+============================================================ -->
+
+#### 🔎 Servidores DNS de la zona `valencia.pi.com`
+
+| Equipo | Nombre DNS | Función | IP |
+|---|---|---|---|
+| `sede` | `ns1.valencia.pi.com` | Primario autoritativo (BIND 9.18) | `10.1.10.2` |
+| `srv-oviedo` | `ns2.valencia.pi.com` | Secundario común | `192.168.1.100` |
+
+
+<!-- ============================================================
+  3) PRÁCTICA 6: pégala justo antes de "Estado actual del proyecto"
+============================================================ -->
+
+---
+
+<a id="practica-6"></a>
+
+## Práctica 6 · Servicio DNS y réplica de zonas
+
+> **11 de diciembre de 2026** · BIND 9 como servidor autoritativo de `valencia.pi.com` y réplica en el servidor común de Oviedo · 🟡 **Práctica completada con pendientes**
+
+### 🎯 Objetivo
+
+Desplegar un servidor DNS **autoritativo** con **BIND 9** en el servidor de la sede (`sede`, Debian 12 con Proxmox) para la zona `valencia.pi.com`, y conseguir que el servidor común de Oviedo tenga una copia de la zona como **secundario**.
+
+| Equipo | Nombre DNS | Función | IP |
+|---|---|---|---|
+| `sede` | `ns1.valencia.pi.com` | Primario autoritativo (BIND 9.18) | `10.1.10.2` |
+| `srv-oviedo` | `ns2.valencia.pi.com` | Secundario común | `192.168.1.100` |
+| `WS2025-ASIX01` | `dc.valencia.pi.com` | Windows Server (DHCP) y cliente de pruebas | `10.1.10.10` |
+| `pc3` | `client1.valencia.pi.com` | Cliente Linux de pruebas | `10.1.10.250` |
+| — | `mail.valencia.pi.com` | Servidor de correo (MX) | `10.1.10.99` |
+
+### Paso 1 · Instalación de BIND 9
+
+Comprobamos que `vmbr0` tiene la IP `10.1.10.2/24` (la de ns1) e instalamos BIND y las herramientas de prueba.
+
+```bash
+ip a
+apt update
+apt install bind9 bind9utils dnsutils
+```
+
+> ℹ️ Los errores en rojo de `apt update` son de los repositorios de pago de Proxmox (`enterprise.proxmox.com`, error 401) y no afectan a la instalación.
+
+### Paso 2 · Configuración como servidor autoritativo
+
+Editamos `/etc/bind/named.conf.options` para que el servidor sea **solo autoritativo**: sin recursión y, por defecto, sin permitir transferir la zona a nadie.
+
+```text
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    listen-on-v6 { any; };
+    allow-query { any; };
+    recursion no;
+    allow-transfer { none; };
+    dnssec-validation auto;
+};
+```
+
+En la primera prueba `named-checkconf` detectó una errata en la línea 7 (`allow-tranfer` en lugar de `allow-transfer`) y el servicio no arrancaba. Tras corregirla hubo que desbloquear el servicio, porque systemd lo había bloqueado por intentar arrancarlo demasiadas veces.
+
+```bash
+named-checkconf
+systemctl reset-failed named
+systemctl restart named
+systemctl status named
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p6-01-systemctl-status-named.png" alt="BIND activo tras corregir la errata" width="700">
+  <br><sub>📷 <a href="../Imgs/p6/01_systemctl_status_named.jpg">Foto original</a></sub>
+</p>
+
+El servicio queda `active (running)`. Las líneas `FORMERR` aparecen porque BIND consulta los servidores raíz al arrancar y la red del centro no lo permite; no afectan a la práctica.
+
+### Paso 3 · Creación de la zona `valencia.pi.com`
+
+Declaramos la zona como maestra en `/etc/bind/named.conf.local` y creamos el fichero de zona con el SOA, el NS y el registro A de ns1.
+
+```text
+zone "valencia.pi.com" {
+    type master;
+    file "/etc/bind/db.valencia.pi.com";
+};
+```
+
+| Campo del SOA | Valor | Significado |
+|---|---|---|
+| Serie | `2026121101` | Versión de la zona (AAAAMMDDnn) |
+| Refresh | `3600` | Cada cuánto revisa el secundario la serie |
+| Retry | `900` | Espera para reintentar si falla |
+| Expire | `604800` | Tiempo que el secundario sirve la zona sin primario (7 días) |
+| TTL negativo | `300` | Tiempo que se guarda una respuesta de nombre inexistente |
+
+```bash
+named-checkzone valencia.pi.com /etc/bind/db.valencia.pi.com
+systemctl restart named
+dig @localhost valencia.pi.com SOA
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p6-02-dig-soa-autoritativo.png" alt="dig SOA con el flag aa" width="700">
+  <br><sub>📷 <a href="../Imgs/p6/02_dig_soa_autoritativo.jpg">Foto original</a></sub>
+</p>
+
+El estado es `NOERROR` y en los flags aparece **`aa`**: el servidor es autoritativo para la zona. El aviso `recursion requested but not available` es normal porque hemos desactivado la recursión.
+
+### Paso 4 · Delegación desde la zona padre ⏳
+
+> ⚠️ **Pendiente.** Durante la práctica no sabíamos quién gestiona la zona padre `pi.com`, así que no se ha podido configurar la delegación.
+
+Cuando se pueda, hay que añadir en `pi.com` los NS de `valencia` (ns1 y ns2) con sus registros A de apoyo (`10.1.10.2` y `192.168.1.100`), consultar al padre y comprobar la resolución desde el cliente a través del resolvedor de pruebas.
+
+### Paso 5 · Registros de la sede
+
+Añadimos los registros A de los equipos, el MX y el alias `intranet`, y subimos la serie. Este es el fichero de zona **final** (con ns2, añadido en el paso 7):
+
+```text
+$TTL 3600
+@       IN  SOA ns1.valencia.pi.com. admin.valencia.pi.com. (
+                2026121105 ; serie
+                3600       ; refresh
+                900        ; retry
+                604800     ; expire
+                300 )      ; TTL negativo
+@       IN  NS  ns1.valencia.pi.com.
+ns1     IN  A   10.1.10.2
+@       IN  NS  ns2.valencia.pi.com.
+ns2     IN  A   192.168.1.100
+dc      IN  A   10.1.10.10
+client1 IN  A   10.1.10.250
+mail    IN  A   10.1.10.99
+@       IN  MX  10 mail.valencia.pi.com.
+intranet IN CNAME ns1.valencia.pi.com.
+```
+
+```bash
+named-checkzone valencia.pi.com /etc/bind/db.valencia.pi.com
+rndc reload valencia.pi.com
+```
+
+### Paso 6 · Pruebas desde los clientes
+
+Desde el **Windows Server** (`10.1.10.10`) consultamos directamente a ns1 con `nslookup`:
+
+```text
+nslookup ns1.valencia.pi.com 10.1.10.2
+nslookup client1.valencia.pi.com 10.1.10.2
+nslookup -type=CNAME intranet.valencia.pi.com 10.1.10.2
+nslookup -type=MX valencia.pi.com 10.1.10.2
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p6-03-nslookup-windows.png" alt="Consultas nslookup desde el Windows Server" width="700">
+  <br><sub>📷 <a href="../Imgs/p6/03_nslookup_windows.jpg">Foto original</a></sub>
+</p>
+
+La línea `Servidor: UnKnown` es normal porque no tenemos zona inversa; la dirección del servidor consultado es `10.1.10.2`.
+
+Desde el **cliente Linux** (`10.1.10.250`) hacemos las pruebas con `dig`:
+
+```bash
+dig @10.1.10.2 dc.valencia.pi.com
+dig @10.1.10.2 intranet.valencia.pi.com
+dig @10.1.10.2 valencia.pi.com MX
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p6-04-dig-cliente-linux.png" alt="Consultas dig desde el cliente Linux" width="700">
+  <br><sub>📷 <a href="../Imgs/p6/04_dig_cliente_linux.jpg">Foto original</a></sub>
+</p>
+
+| Nombre consultado | Tipo | Valor obtenido | Cliente | Herramienta | Estado |
+|---|---|---|---|---|---|
+| `ns1.valencia.pi.com` | A | `10.1.10.2` | `10.1.10.10` | nslookup | ✅ |
+| `client1.valencia.pi.com` | A | `10.1.10.250` | `10.1.10.10` | nslookup | ✅ |
+| `intranet.valencia.pi.com` | CNAME | `ns1.valencia.pi.com` | `10.1.10.10` | nslookup | ✅ |
+| `valencia.pi.com` | MX | `10 mail.valencia.pi.com` (`10.1.10.99`) | `10.1.10.10` | nslookup | ✅ |
+| `dc.valencia.pi.com` | A | `10.1.10.10` | `10.1.10.250` | dig | ✅ |
+| `intranet.valencia.pi.com` | CNAME | `ns1.valencia.pi.com` (`10.1.10.2`) | `10.1.10.250` | dig | ✅ |
+| `valencia.pi.com` | MX | `10 mail.valencia.pi.com` (`10.1.10.99`) | `10.1.10.250` | dig | ✅ |
+
+En todas las respuestas la línea `SERVER` muestra `10.1.10.2` y aparece el flag `aa`.
+
+### Paso 7 · Restricción de la transferencia y secundario de Oviedo
+
+Primero comprobamos que un cliente cualquiera **no** puede copiar la zona:
+
+```bash
+dig @10.1.10.2 valencia.pi.com AXFR
+journalctl -u named | grep -i "denied"
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p6-05-axfr-denegado.png" alt="Transferencia AXFR denegada al cliente" width="700">
+  <br><sub>📷 <a href="../Imgs/p6/05_axfr_denegado.jpg">Foto original</a></sub>
+</p>
+
+El cliente recibe `Transfer failed` por el `allow-transfer { none; }` global, y en el registro de ns1 se ve el rechazo de la petición del cliente `10.1.10.250`.
+
+Después autorizamos la transferencia **solo** al secundario de Oviedo y le enviamos avisos `NOTIFY` cuando cambie la zona. Esta opción de la zona sustituye a la global. También añadimos ns2 a la zona (ver fichero del paso 5) y subimos la serie a `2026121103`.
+
+```text
+zone "valencia.pi.com" {
+    type master;
+    file "/etc/bind/db.valencia.pi.com";
+    allow-transfer { 192.168.1.100; };
+    also-notify { 192.168.1.100; };
+    notify yes;
+};
+```
+
+```bash
+named-checkconf
+named-checkzone valencia.pi.com /etc/bind/db.valencia.pi.com
+systemctl restart named
+ping -c4 192.168.1.100
+```
+
+El ping responde sin pérdidas (4 enviados, 4 recibidos), así que hay conectividad entre los dos servidores.
+
+En **Oviedo** se ha dado de alta la zona como esclava, con ns1 (`10.1.10.2`) como maestro. El fichero se guarda en `/var/cache/bind`, que es donde BIND puede escribir. En el mismo fichero está también la zona `bilbao.pi.com` de otro grupo.
+
+```text
+zone "valencia.pi.com" {
+    type slave;
+    masters { 10.1.10.2; };
+    file "/var/cache/bind/db.valencia.pi.com";
+};
+```
+
+```bash
+named-checkconf
+systemctl restart named
+nc -zv 10.1.10.2 53
+journalctl -u named | grep -i "valencia"
+```
+
+<p align="center">
+  <img src="../Imgs/capturas/p6-06-oviedo-transferencia.png" alt="Transferencia de zona completada en Oviedo" width="700">
+  <br><sub>📷 <a href="../Imgs/p6/06_oviedo_transferencia.jpg">Foto original</a></sub>
+</p>
+
+Oviedo llega al puerto 53 TCP de ns1 (`succeeded`) y la transferencia termina bien: `transferred serial 2026121103` y `Transfer completed`. Las líneas `denied` de las 08:47 son anteriores al alta de la zona. Con `dig @localhost valencia.pi.com SOA` en Oviedo se comprueba que responde con autoridad (`aa`) y la serie `2026121103`.
+
+###
 <a id="estado-actual"></a>
 
 ## Estado actual del proyecto
