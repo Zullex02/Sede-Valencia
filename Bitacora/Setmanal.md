@@ -1059,9 +1059,15 @@ Oviedo llega al puerto 53 TCP de ns1 (`succeeded`) y la transferencia termina bi
 
 ## Estado actual del proyecto
 
-> **Actualizado el 10 de diciembre de 2026** · 🟢 **Estado correcto**
+---
 
-Las prácticas 1 a 5 están terminadas. Los servidores ya tienen salida a Internet y el DHCP tiene un ámbito para cada VLAN.
+<a id="estado-actual"></a>
+
+## Estado actual del proyecto
+
+> **Actualizado el 18 de diciembre de 2026** · 🟡 **Estado correcto con pendientes**
+
+Las prácticas 1 a 6 están terminadas. Los servidores ya tienen salida a Internet, el DHCP tiene un ámbito para cada VLAN y la zona `valencia.pi.com` está publicada en `ns1` y replicada en Oviedo.
 
 | Componente | Estado |
 |---|---|
@@ -1072,11 +1078,17 @@ Las prácticas 1 a 5 están terminadas. Los servidores ya tienen salida a Intern
 | MV Ubuntu Server | ✅ Internet e IP por reserva DHCP (`10.1.10.20`) |
 | Clientes Linux (virtual y físico) | ⏳ Falta probar Internet |
 | DHCP Snooping | ✅ Activo |
+| DNS primario `ns1` (BIND 9 en `sede`) | ✅ Zona `valencia.pi.com` autoritativa |
+| DNS secundario `ns2` (Oviedo) | ✅ Réplica automática de la zona (serie `2026121105`) |
+| Delegación desde `pi.com` | ⏳ Pendiente (hay que saber quién gestiona la zona padre) |
+| Zonas de Madrid y Sevilla | ⚠️ Madrid: primario no accesible · Sevilla: sin zona en Oviedo |
 
 ### 🎯 Siguiente objetivo: mejorar las VLAN
 
-Ahora el grupo se centra en **mejorar la configuración de las VLAN** de la sede. Líneas de trabajo previstas:
+Ahora el grupo se centra en **mejorar la configuración de las VLAN** de la sede y en cerrar los pendientes del DNS. Líneas de trabajo previstas:
 
+- [ ] Averiguar quién gestiona `pi.com` y configurar la delegación de `valencia.pi.com` (NS de ns1 y ns2 con sus registros A de apoyo).
+- [ ] Revisar con los otros grupos el primario de Madrid y la zona de Sevilla en Oviedo.
 - [ ] Revisar la asignación de puertos de acceso de cada VLAN y documentarla en una tabla.
 - [ ] Llevar las VLAN hasta Proxmox (enlace troncal 802.1Q y bridge con VLAN) para que cada máquina virtual esté en su VLAN.
 - [ ] Hacer que el DHCP de Windows Server llegue a todas las VLAN (`ip helper-address 10.1.10.10` en las SVI 120, 130 y 199). Los ámbitos ya están creados.
