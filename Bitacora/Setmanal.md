@@ -879,8 +879,7 @@ systemctl status named
 ```
 
 <p align="center">
-  <img src="../Imgs/capturas/p6-01-systemctl-status-named.png" alt="BIND activo tras corregir la errata" width="700">
-  <br><sub>📷 <a href="../Imgs/p6/01_systemctl_status_named.jpg">Foto original</a></sub>
+  <img src="../Imgs/practica6/p6-01-systemctl-status-named.png" alt="BIND activo tras corregir la errata" width="700">
 </p>
 
 El servicio queda `active (running)`. Las líneas `FORMERR` aparecen porque BIND consulta los servidores raíz al arrancar y la red del centro no lo permite; no afectan a la práctica.
@@ -911,8 +910,7 @@ dig @localhost valencia.pi.com SOA
 ```
 
 <p align="center">
-  <img src="../Imgs/capturas/p6-02-dig-soa-autoritativo.png" alt="dig SOA con el flag aa" width="700">
-  <br><sub>📷 <a href="../Imgs/p6/02_dig_soa_autoritativo.jpg">Foto original</a></sub>
+  <img src="../Imgs/practica6/p6-02-dig-soa-autoritativo.png" alt="dig SOA con el flag aa" width="700">
 </p>
 
 El estado es `NOERROR` y en los flags aparece **`aa`**: el servidor es autoritativo para la zona. El aviso `recursion requested but not available` es normal porque hemos desactivado la recursión.
@@ -963,8 +961,7 @@ nslookup -type=MX valencia.pi.com 10.1.10.2
 ```
 
 <p align="center">
-  <img src="../Imgs/capturas/p6-03-nslookup-windows.png" alt="Consultas nslookup desde el Windows Server" width="700">
-  <br><sub>📷 <a href="../Imgs/p6/03_nslookup_windows.jpg">Foto original</a></sub>
+  <img src="../Imgs/practica6/p6-03-nslookup-windows.png" alt="Consultas nslookup desde el Windows Server" width="700">
 </p>
 
 La línea `Servidor: UnKnown` es normal porque no tenemos zona inversa; la dirección del servidor consultado es `10.1.10.2`.
@@ -978,8 +975,7 @@ dig @10.1.10.2 valencia.pi.com MX
 ```
 
 <p align="center">
-  <img src="../Imgs/capturas/p6-04-dig-cliente-linux.png" alt="Consultas dig desde el cliente Linux" width="700">
-  <br><sub>📷 <a href="../Imgs/p6/04_dig_cliente_linux.jpg">Foto original</a></sub>
+  <img src="../Imgs/practica6/p6-04-dig-cliente-linux.png" alt="Consultas dig desde el cliente Linux" width="700">
 </p>
 
 | Nombre consultado | Tipo | Valor obtenido | Cliente | Herramienta | Estado |
@@ -1004,8 +1000,7 @@ journalctl -u named | grep -i "denied"
 ```
 
 <p align="center">
-  <img src="../Imgs/capturas/p6-05-axfr-denegado.png" alt="Transferencia AXFR denegada al cliente" width="700">
-  <br><sub>📷 <a href="../Imgs/p6/05_axfr_denegado.jpg">Foto original</a></sub>
+  <img src="../Imgs/practica6/p6-05-axfr-denegado.png" alt="Transferencia AXFR denegada al cliente" width="700">
 </p>
 
 El cliente recibe `Transfer failed` por el `allow-transfer { none; }` global, y en el registro de ns1 se ve el rechazo de la petición del cliente `10.1.10.250`.
@@ -1049,26 +1044,99 @@ journalctl -u named | grep -i "valencia"
 ```
 
 <p align="center">
-  <img src="../Imgs/capturas/p6-06-oviedo-transferencia.png" alt="Transferencia de zona completada en Oviedo" width="700">
-  <br><sub>📷 <a href="../Imgs/p6/06_oviedo_transferencia.jpg">Foto original</a></sub>
+  <img src="../Imgs/practica6/p6-06-oviedo-transferencia.png" alt="Transferencia de zona completada en Oviedo" width="700">
 </p>
 
 Oviedo llega al puerto 53 TCP de ns1 (`succeeded`) y la transferencia termina bien: `transferred serial 2026121103` y `Transfer completed`. Las líneas `denied` de las 08:47 son anteriores al alta de la zona. Con `dig @localhost valencia.pi.com SOA` en Oviedo se comprueba que responde con autoridad (`aa`) y la serie `2026121103`.
 
-###
-<a id="estado-actual"></a>
+### Paso 8 · Copia y actualización de la zona
 
-## Estado actual del proyecto
+Cambiamos `client1` en ns1 (de `10.1.10.250` a `10.1.10.251`), subimos la serie a `2026121104` y recargamos la zona. Después consultamos los dos servidores desde el cliente:
+
+```bash
+named-checkzone valencia.pi.com /etc/bind/db.valencia.pi.com
+rndc reload valencia.pi.com
+dig @10.1.10.2 valencia.pi.com SOA +short
+dig @192.168.1.100 valencia.pi.com SOA +short
+dig @10.1.10.2 client1.valencia.pi.com +short
+dig @192.168.1.100 client1.valencia.pi.com +short
+```
+
+<p align="center">
+  <img src="../Imgs/practica6/p6-07-propagacion-cambio.png" alt="Los dos servidores devuelven la serie y la IP nuevas" width="700">
+</p>
+
+Oviedo recibe el `NOTIFY`, descarga la zona nueva (`transferred serial 2026121104`) y los dos servidores devuelven la misma serie y la IP nueva de `client1`: el cambio se propaga solo al secundario. Después dejamos `client1` otra vez con `10.1.10.250` (serie `2026121105`) y comprobamos que Oviedo también tiene el valor correcto.
+
+| Momento | Serie en ns1 | Serie en Oviedo | `client1` |
+|---|---|---|---|
+| Antes del cambio | `2026121103` | `2026121103` | `10.1.10.250` |
+| Después del cambio | `2026121104` | `2026121104` | `10.1.10.251` |
+| Valor restaurado | `2026121105` | `2026121105` | `10.1.10.250` |
+
+### Paso 9 · Disponibilidad con el primario parado
+
+Paramos BIND en ns1 y preguntamos a los dos servidores desde el cliente:
+
+```bash
+systemctl stop named
+dig @10.1.10.2 intranet.valencia.pi.com
+dig @192.168.1.100 intranet.valencia.pi.com
+```
+
+<p align="center">
+  <img src="../Imgs/practica6/p6-08-primario-parado.png" alt="ns1 parado y Oviedo respondiendo con autoridad" width="700">
+</p>
+
+ns1 no responde (`connection refused`), pero **Oviedo sigue respondiendo con autoridad** (`aa`) y devuelve `intranet` y la IP de ns1. Después arrancamos ns1 de nuevo (`systemctl start named`) y vuelve a responder con la serie `2026121105`.
+
+### Paso 10 · Validación de las cuatro zonas
+
+Desde el cliente consultamos al secundario el SOA y el registro ns1 de cada zona:
+
+```bash
+for z in valencia madrid sevilla bilbao; do
+  echo "== $z"
+  dig @192.168.1.100 $z.pi.com SOA +short
+  dig @192.168.1.100 ns1.$z.pi.com +short
+done
+```
+
+<p align="center">
+  <img src="../Imgs/practica6/p6-09-validacion-zonas.png" alt="Validación de las zonas en el secundario" width="700">
+</p>
+
+| Zona | Serie en el primario | Serie en el secundario | Registro comprobado | Estado |
+|---|---|---|---|---|
+| `valencia.pi.com` | `2026121105` | `2026121105` | `ns1.valencia.pi.com` → `10.1.10.2` | ✅ |
+| `madrid.pi.com` | ❌ No accesible (timed out) | `2026121102` | `ns1.madrid.pi.com` → `10.2.10.10` | ⚠️ Correcto solo en el secundario |
+| `sevilla.pi.com` | No disponible | No disponible | El grupo aún no había llegado a este punto | ⏳ Pendiente |
+| `bilbao.pi.com` | `2026121102` | `2026121102` | `ns1.bilbao.pi.com` → `10.4.20.20` | ✅ |
+
+### ⚠️ Incidencias y soluciones
+
+| Incidencia | Causa | Solución |
+|---|---|---|
+| `named` no arrancaba | Errata `allow-tranfer` en la línea 7 de `named.conf.options` | Detectada con `named-checkconf` y corregida |
+| El servicio seguía bloqueado tras corregir | systemd lo bloquea tras demasiados reinicios fallidos | `systemctl reset-failed named` y reiniciar |
+| Errores rojos en `apt update` | Repositorios de pago de Proxmox (error 401) | Ignorados, no afectan a BIND |
+| Líneas `FORMERR` al arrancar BIND | La red del centro no deja consultar los servidores raíz | Ignoradas, no afectan a la práctica |
+| `denied` en Oviedo a las 08:47 | Eran de antes de dar de alta la zona esclava | Desaparecen al configurar el secundario |
+| No se puede configurar la delegación | No sabíamos quién gestiona `pi.com` | ⏳ Pendiente |
+| El primario de Madrid da `timed out` | No es accesible desde nuestro cliente | ⏳ Pendiente de revisar con el otro grupo |
+
+### ✅ Resultado
+
+- [x] BIND 9 instalado en `sede` como servidor autoritativo (sin recursión).
+- [x] Zona `valencia.pi.com` con SOA, NS, A, MX y CNAME, comprobada con `named-checkzone`.
+- [x] Pruebas correctas desde el Windows Server (`nslookup`) y desde el cliente Linux (`dig`).
+- [x] Transferencia de zona restringida al secundario de Oviedo (`192.168.1.100`) y `NOTIFY` activo.
+- [x] Oviedo mantiene la copia y se actualiza sola al subir la serie.
+- [x] Con ns1 parado, Oviedo sigue respondiendo con autoridad.
+- [ ] Delegación de `valencia.pi.com` desde la zona padre `pi.com`.
+- [ ] Consultar el primario de Madrid y revisar la zona de Sevilla en Oviedo.
 
 ---
-
-<a id="estado-actual"></a>
-
-## Estado actual del proyecto
-
-> **Actualizado el 18 de diciembre de 2026** · 🟡 **Estado correcto con pendientes**
-
-Las prácticas 1 a 6 están terminadas. Los servidores ya tienen salida a Internet, el DHCP tiene un ámbito para cada VLAN y la zona `valencia.pi.com` está publicada en `ns1` y replicada en Oviedo.
 
 | Componente | Estado |
 |---|---|
