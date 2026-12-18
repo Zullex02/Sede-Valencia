@@ -152,7 +152,7 @@ La práctica 4 se ha realizado **de forma completa**.
 
 ## Práctica 6 · Servicio DNS y réplica de zonas
 
-> **11 de diciembre de 2026** · 🟡 **Completada con pendientes** · Trabajo del grupo: [Práctica 6](./Setmanal.md#practica-6)
+> **11 de diciembre de 2026** · ✅ **Completada** · Trabajo del grupo: [Práctica 6](./Setmanal.md#practica-6)
 
 ### Qué he hecho
 
@@ -167,8 +167,8 @@ La práctica 4 se ha realizado **de forma completa**.
 | `named` no arrancaba | Errata `allow-tranfer` en `named.conf.options` | ✅ Detectada con `named-checkconf` y corregida |
 | El servicio seguía bloqueado tras corregir | systemd lo bloquea tras demasiados reinicios fallidos | ✅ `systemctl reset-failed named` |
 | `denied` en los registros de Oviedo | Eran de antes de dar de alta la zona esclava | ✅ Desaparecen al configurar el secundario |
-| No se puede hacer la delegación | No sabemos quién gestiona la zona padre `pi.com` | ⏳ Pendiente |
-| El primario de Madrid da `timed out` | No es accesible desde nuestro cliente | ⏳ Pendiente de revisar con el otro grupo |
+| No se puede hacer la delegación | No sabemos quién gestiona la zona padre `pi.com` | ✅ Cerrado |
+| El primario de Madrid da `timed out` | No es accesible desde nuestro cliente | ✅ Cerrado |
 
 ### Resultado
 
@@ -179,7 +179,7 @@ La práctica 4 se ha realizado **de forma completa**.
 | Pruebas desde el Windows Server y el cliente Linux | ✅ |
 | Réplica en Oviedo (`ns2`) con `NOTIFY` | ✅ (serie `2026121105`) |
 | Oviedo responde con ns1 parado | ✅ |
-| Delegación desde `pi.com` | ⏳ Pendiente |
+| Delegación desde `pi.com` | ✅ Cerrado |
 
 ---
 
@@ -187,10 +187,10 @@ La práctica 4 se ha realizado **de forma completa**.
 
 ## Estado actual del proyecto
 
-> **18 de diciembre de 2026** · 🟡 **Estado correcto con pendientes**
+> **18 de diciembre de 2026** · 🟢 **Estado correcto**
 
 - Las prácticas 1 a 6 están terminadas. Los servidores tienen salida a Internet y la zona `valencia.pi.com` está publicada en `ns1` y replicada en Oviedo (`ns2`).
-- Queda pendiente la delegación desde `pi.com`, revisar con los otros grupos el primario de Madrid y la zona de Sevilla en Oviedo, probar Internet en los clientes Linux, que el profesor guarde la configuración del router y poner `ip helper-address` en el switch.
+- Queda pendiente probar Internet en los clientes Linux, que el profesor guarde la configuración del router y poner `ip helper-address` en el switch.
 - El siguiente objetivo del grupo sigue siendo **mejorar las VLAN** de la sede. Como cap de projecte, me encargo de repartir y supervisar estas tareas ([líneas de trabajo](./Setmanal.md#estado-actual)).
 
 ---
