@@ -17,7 +17,8 @@ Bitácora conjunta del grupo **Sede València**. Cada semana recoge el objetivo,
 | [2-6 de noviembre](#semana-2-6-de-noviembre) | Máquinas virtuales: Ubuntu Server, Linux Mint y Windows Server 2025 | ✅ Completada |
 | [Práctica 4](#practica-4) | Windows Server 2025, DHCP y DHCP Snooping · instalación de Ubuntu Server | ✅ Completada |
 | [Práctica 5](#practica-5) | Conectividad a Internet · DHCP para todas las VLAN | ✅ Completada |
-| [Estado actual](#estado-actual) | Internet en servidores · pendiente clientes y mejora de las VLAN | 🔵 En curso |
+| [Práctica 6](#practica-6) | Servicio DNS con BIND 9 y réplica de zona en Oviedo | 🟡 Completada con pendientes |
+| [Estado actual](#estado-actual) | DNS en marcha · pendiente delegación, clientes y mejora de las VLAN | 🔵 En curso |
 
 ### 🌐 Datos de red de la sede
 
