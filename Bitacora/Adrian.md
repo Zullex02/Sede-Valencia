@@ -44,7 +44,7 @@ Esta semana me preocupe en como se configuraba la red y hacer la bitacora semana
 Esta semana ayude al grupo con la practica del servidor DNS y con las fotos del laboratorio:
 
 * **Hacer las fotos:** Fui sacando las fotos de las pantallas mientras probabamos cosas (instalar el servidor DNS, crear la zona y comprobar que respondia) para tener pruebas de cada paso.
-* **Ayudar a Noe con los comandos:** Estuve con Noe mientras escribia los comandos en el servidor de la sede y le ayude a escribir algunos.
+* **Ayudar a Noe con los comandos:** Estuve con Noe mientras escribia los comandos haciendo la practica y le ayude a escribir algunos.
 
 ---
 
